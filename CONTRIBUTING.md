@@ -4,6 +4,10 @@ Thank you for your interest in contributing to **Zoren**! Zoren is a high-perfor
 
 We welcome contributions from compiler engineers, systems programmers, AI researchers, and technical writers!
 
+**Feel free to contribute through everything — PRs, feedback, issues, discussions, examples, and docs. Every contribution counts, big or small: a typo fix, a bug report, an idea, or a whole new feature.**
+
+You do not need to be an expert to contribute — feedback, issues, discussions, examples, and docs help as much as code.
+
 ---
 
 ## 🛠️ Setting Up Your Local Environment
