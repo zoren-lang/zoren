@@ -4,11 +4,11 @@
 
 ### *Pythonic Simplicity. Bare-Metal AArch64 Speed. Zero-GC Chamber Safety. 108 Built-In Modules.*
 
-[![CI](https://github.com/juniorsir/zoren/actions/workflows/ci.yml/badge.svg)](https://github.com/juniorsir/zoren/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-4.7.5-00e5c3.svg)](https://github.com/juniorsir/zoren/releases)
-[![Arch](https://img.shields.io/badge/targets-x86__64%20%7C%20ARM64%20%7C%20RISC--V%20%7C%20ARMv7%20%7C%20Wasm32-green.svg)](https://github.com/juniorsir/zoren)
-[![OS](https://img.shields.io/badge/os-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20FreeBSD-blue.svg)](https://github.com/juniorsir/zoren)
-[![Tests](https://img.shields.io/badge/tests-300%2F300%20passed-brightgreen.svg)](https://github.com/juniorsir/zoren)
+[![CI](https://github.com/zoren-lang/zoren/actions/workflows/ci.yml/badge.svg)](https://github.com/zoren-lang/zoren/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-4.7.5-00e5c3.svg)](https://github.com/zoren-lang/zoren/releases)
+[![Arch](https://img.shields.io/badge/targets-x86__64%20%7C%20ARM64%20%7C%20RISC--V%20%7C%20ARMv7%20%7C%20Wasm32-green.svg)](https://github.com/zoren-lang/zoren)
+[![OS](https://img.shields.io/badge/os-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20FreeBSD-blue.svg)](https://github.com/zoren-lang/zoren)
+[![Tests](https://img.shields.io/badge/tests-300%2F300%20passed-brightgreen.svg)](https://github.com/zoren-lang/zoren)
 [![Plugins](https://img.shields.io/badge/plugins-108%20native-purple.svg)](plugins)
 [![Python SDK](https://img.shields.io/badge/python%20sdk-pyzoren%20v1.0-3776AB.svg?logo=python&logoColor=white)](pyzoren)
 [![VS Code](https://img.shields.io/badge/vscode-v1.3.0-007ACC.svg?logo=visualstudiocode&logoColor=white)](dist/zoren-lang-1.3.0.vsix)
@@ -85,12 +85,12 @@ flow main() -> Int {
 
 Linux (`x86_64`, `aarch64`, `riscv64`, `armv7`), macOS (`arm64` Apple Silicon & `x86_64`), Android Termux, & FreeBSD:
 ```bash
-curl -sSL https://raw.githubusercontent.com/juniorsir/zoren/master/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/zoren-lang/zoren/master/install.sh | bash
 ```
 
 Windows (`x64` & `ARM64` PowerShell):
 ```powershell
-irm https://raw.githubusercontent.com/juniorsir/zoren/master/install.ps1 | iex
+irm https://raw.githubusercontent.com/zoren-lang/zoren/master/install.ps1 | iex
 ```
 
 Check supported cross-compilation targets & local toolchains:
