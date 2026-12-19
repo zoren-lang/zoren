@@ -375,7 +375,7 @@
       <a href="#developer" onclick="closeMobileNav()">Maintainer</a>
     </nav>
     <div class="nav-right">
-      <a class="repo-link" href="https://github.com/juniorsir/zoren">github/zoren</a>
+      <a class="repo-link" href="https://github.com/zoren-lang/zoren">github/zoren</a>
       <button class="menu-btn" id="menu-toggle" aria-label="Toggle navigation" onclick="toggleMobileNav()">☰</button>
     </div>
   </div>
@@ -401,15 +401,15 @@
           <button class="mini-tab" onclick="setInstallMode('eval', this)">one-liner</button>
         </div>
         <div class="cmd-bar">
-          <span class="cmd-text" id="install-cmd">curl -sSL https://raw.githubusercontent.com/juniorsir/zoren/master/install.sh | bash</span>
+          <span class="cmd-text" id="install-cmd">curl -sSL https://raw.githubusercontent.com/zoren-lang/zoren/master/install.sh | bash</span>
           <button class="btn btn-xs" id="copy-inst-btn" onclick="copyById('install-cmd', this)">copy</button>
         </div>
       </div>
 
       <div class="hero-actions">
-        <a class="btn btn-amber" href="https://github.com/juniorsir/zoren/releases/tag/v4.7.5">Download v4.7.5</a>
+        <a class="btn btn-amber" href="https://github.com/zoren-lang/zoren/releases/tag/v4.7.5">Download v4.7.5</a>
         <a class="btn" href="#plugins">Browse 108 Modules</a>
-        <a class="btn" href="https://github.com/juniorsir/zoren/blob/master/README.md">README</a>
+        <a class="btn" href="https://github.com/zoren-lang/zoren/blob/master/README.md">README</a>
       </div>
 
       <div class="meta-strip">
@@ -727,8 +727,8 @@
         </div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <a class="btn btn-amber btn-xs" href="https://github.com/juniorsir">GitHub Profile</a>
-          <a class="btn btn-xs" href="https://github.com/juniorsir/zoren">Source Repository</a>
-          <a class="btn btn-xs" href="https://github.com/juniorsir/zoren/releases/tag/v4.7.5">v4.7.5 Archive</a>
+          <a class="btn btn-xs" href="https://github.com/zoren-lang/zoren">Source Repository</a>
+          <a class="btn btn-xs" href="https://github.com/zoren-lang/zoren/releases/tag/v4.7.5">v4.7.5 Archive</a>
         </div>
       </div>
     </div>
@@ -736,7 +736,7 @@
 
   <footer>
     <span>Zoren 4.7.5 · MIT License · GitHub &amp; GitHub Pages only (no social media accounts)</span>
-    <span><a href="https://github.com/juniorsir/zoren">github.com/juniorsir/zoren</a></span>
+    <span><a href="https://github.com/zoren-lang/zoren">github.com/zoren-lang/zoren</a></span>
   </footer>
 </div>
 
@@ -797,9 +797,9 @@ function highlightCode(src, lang) {
 }
 
 const installCommands = {
-  curl: "curl -sSL https://raw.githubusercontent.com/juniorsir/zoren/master/install.sh | bash",
-  ps1: "irm https://raw.githubusercontent.com/juniorsir/zoren/master/install.ps1 | iex",
-  tar: "curl -LO https://github.com/juniorsir/zoren/releases/download/v4.7.5/zoren-v4.7.5-linux-aarch64.tar.gz",
+  curl: "curl -sSL https://raw.githubusercontent.com/zoren-lang/zoren/master/install.sh | bash",
+  ps1: "irm https://raw.githubusercontent.com/zoren-lang/zoren/master/install.ps1 | iex",
+  tar: "curl -LO https://github.com/zoren-lang/zoren/releases/download/v4.7.5/zoren-v4.7.5-linux-aarch64.tar.gz",
   eval: "zoren -e 'bind v = 7; post(\"fast mul = {v * 8}\")'"
 };
 function setInstallMode(mode, btn) {
