@@ -9,7 +9,7 @@
 [![Arch](https://img.shields.io/badge/targets-x86__64%20%7C%20ARM64%20%7C%20RISC--V%20%7C%20ARMv7%20%7C%20Wasm32-green.svg)](https://github.com/zoren-lang/zoren)
 [![OS](https://img.shields.io/badge/os-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20FreeBSD-blue.svg)](https://github.com/zoren-lang/zoren)
 [![Tests](https://img.shields.io/badge/tests-300%2F300%20passed-brightgreen.svg)](https://github.com/zoren-lang/zoren)
-[![Plugins](https://img.shields.io/badge/plugins-109%20native-purple.svg)](plugins)
+[![Plugins](https://img.shields.io/badge/plugins-117%20native-purple.svg)](plugins)
 [![Python SDK](https://img.shields.io/badge/python%20sdk-pyzoren%20v1.0-3776AB.svg?logo=python&logoColor=white)](pyzoren)
 [![VS Code](https://img.shields.io/badge/vscode-v1.3.0-007ACC.svg?logo=visualstudiocode&logoColor=white)](dist/zoren-lang-1.3.0.vsix)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE.md)
@@ -174,7 +174,7 @@ Hi 21
 
 Import any standard library or enterprise plugin in one line with `bring <name>`:
 
-- **Web, Auth & Security:** [`http_router`](plugins/http_router.zor), [`sql_query_builder`](plugins/sql_query_builder.zor), [`webhook_verifier`](plugins/webhook_verifier.zor), [`rbac_policy`](plugins/rbac_policy.zor), [`plugin_registry`](plugins/plugin_registry.zor), [`jwt_auth`](plugins/jwt_auth.zor), [`oauth2_client`](plugins/oauth2_client.zor), [`totp_authenticator`](plugins/totp_authenticator.zor), [`secret_vault`](plugins/secret_vault.zor)
+- **Web, Auth & Security:** [`http_router`](plugins/http_router.zor), [`sql_query_builder`](plugins/sql_query_builder.zor), [`webhook_verifier`](plugins/webhook_verifier.zor), [`rbac_policy`](plugins/rbac_policy.zor), [`password_hash`](plugins/password_hash.zor), [`csrf_token`](plugins/csrf_token.zor), [`secret_envelope`](plugins/secret_envelope.zor), [`http_cors`](plugins/http_cors.zor), [`audit_logger`](plugins/audit_logger.zor), [`idempotency_store`](plugins/idempotency_store.zor), [`metrics_prometheus`](plugins/metrics_prometheus.zor), [`feature_flags`](plugins/feature_flags.zor), [`jwt_auth`](plugins/jwt_auth.zor), [`oauth2_client`](plugins/oauth2_client.zor), [`totp_authenticator`](plugins/totp_authenticator.zor), [`secret_vault`](plugins/secret_vault.zor)
 - **Distributed Systems:** [`raft_consensus`](plugins/raft_consensus.zor), [`paxos_multidecree`](plugins/paxos_multidecree.zor), [`gossip_cluster`](plugins/gossip_cluster.zor), [`distributed_lock`](plugins/distributed_lock.zor), [`saga_orchestrator`](plugins/saga_orchestrator.zor), [`actor_system`](plugins/actor_system.zor)
 - **AI & Search:** [`vector_hnsw`](plugins/vector_hnsw.zor), [`vector_db`](plugins/vector_db.zor), [`vector_quantize_kmeans`](plugins/vector_quantize_kmeans.zor), [`llm_inference`](plugins/llm_inference.zor), [`std/nn`](std/nn.zor), [`std/lora`](std/lora.zor)
 - **Data Structures & Formats:** [`std/toml_parser`](std/toml_parser.zor), [`plugins/yaml_config`](plugins/yaml_config.zor), [`std/json`](std/json.zor), [`std/rope`](std/rope.zor), [`std/b_plus_tree`](std/b_plus_tree.zor), [`plugins/zstandard_frame`](plugins/zstandard_frame.zor), [`plugins/lz4_framed`](plugins/lz4_framed.zor)

@@ -1,0 +1,74 @@
+// Zoren Signed CSRF Token Generator & Verifier (plugins/csrf_token.zor)
+// Stateless, session-bound HMAC-SHA256 CSRF tokens with OS CSPRNG nonce and expiry window.
+// Format: "<timestamp>.<nonce_hex>.<mac_hex>"
+
+bring crypto
+bring text
+
+open enum CsrfStatus {
+    Valid = 0,
+    Malformed = 1,
+    Expired = 2,
+    InvalidSignature = 3
+}
+
+open flow csrf_generate_with_nonce(secret: Text, session_id: Text, now_ts: Int, nonce_hex: Text) -> Text {
+    flex ts_str = int_to_str(now_ts)
+    flex msg = str_concat(session_id, ".")
+    msg = str_concat(msg, ts_str)
+    msg = str_concat(msg, ".")
+    msg = str_concat(msg, nonce_hex)
+    flex mac = sys_hmac_sha256_hex(secret, msg)
+
+    flex tok = str_concat(ts_str, ".")
+    tok = str_concat(tok, nonce_hex)
+    tok = str_concat(tok, ".")
+    deliver str_concat(tok, mac)
+}
+
+open flow csrf_generate(secret: Text, session_id: Text, now_ts: Int) -> Text {
+    flex nonce = sys_secure_random_bytes(16)
+    deliver csrf_generate_with_nonce(secret, session_id, now_ts, nonce)
+}
+
+open flow csrf_verify(secret: Text, session_id: Text, token: Text, now_ts: Int, max_age_sec: Int) -> Int {
+    if length(secret) == 0 || length(token) == 0 {
+        deliver CsrfStatus::Malformed
+    }
+    flex d1 = str_find(token, ".")
+    if d1 <= 0 { deliver CsrfStatus::Malformed }
+    flex ts_str = str_slice(token, 0, d1)
+    flex ts = to_int(ts_str)
+    if ts <= 0 { deliver CsrfStatus::Malformed }
+
+    flex rest1 = str_slice(token, d1 + 1, length(token) - (d1 + 1))
+    flex d2 = str_find(rest1, ".")
+    if d2 <= 0 { deliver CsrfStatus::Malformed }
+    flex nonce = str_slice(rest1, 0, d2)
+    flex mac = str_slice(rest1, d2 + 1, length(rest1) - (d2 + 1))
+    if length(nonce) < 16 || length(mac) != 64 {
+        deliver CsrfStatus::Malformed
+    }
+
+    if max_age_sec > 0 {
+        flex age = now_ts - ts
+        if age < 0 || age > max_age_sec {
+            deliver CsrfStatus::Expired
+        }
+    }
+
+    flex msg = str_concat(session_id, ".")
+    msg = str_concat(msg, ts_str)
+    msg = str_concat(msg, ".")
+    msg = str_concat(msg, nonce)
+    flex expected = sys_hmac_sha256_hex(secret, msg)
+
+    if constant_time_compare(mac, expected) {
+        deliver CsrfStatus::Valid
+    }
+    deliver CsrfStatus::InvalidSignature
+}
+
+open flow csrf_is_valid(secret: Text, session_id: Text, token: Text, now_ts: Int, max_age_sec: Int) -> Bool {
+    deliver csrf_verify(secret, session_id, token, now_ts, max_age_sec) == CsrfStatus::Valid
+}

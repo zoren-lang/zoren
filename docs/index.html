@@ -611,13 +611,13 @@
         <h2 class="sec-title">Built-In Module &amp; Signature Browser</h2>
         <p class="sec-sub">Click any module card below to inspect verified exported flow signatures and copy its <code>bring</code> import.</p>
       </div>
-      <span class="sec-label">109 plugins + stdlib</span>
+      <span class="sec-label">117 plugins + stdlib</span>
     </div>
 
     <div class="mod-controls">
       <input class="search-input" id="plugin-search" type="text" placeholder="filter modules or functions..." oninput="renderPlugins()">
       <div class="tabs" style="margin:0" id="plugin-cats">
-        <button class="tab active" onclick="filterPlugins('all', this)">all (24 featured)</button>
+        <button class="tab active" onclick="filterPlugins('all', this)">all (32 featured)</button>
         <button class="tab" onclick="filterPlugins('web', this)">web</button>
         <button class="tab" onclick="filterPlugins('sec', this)">security</button>
         <button class="tab" onclick="filterPlugins('dist', this)">distributed</button>
@@ -1083,6 +1083,46 @@ const plugins = [
     name: "qr_code", cat: "util", cap: "PureMemory",
     desc: "ISO/IEC 18004 Model 2 QR Code generator (ECC-M, versions 1-10) outputting SVG & ASCII.",
     sigs: ["qr_render_svg(data: Text, module_px: Int, margin: Int) -> Text", "qr_render_ascii(data: Text) -> Text", "qr_get_version(data: Text) -> Int"]
+  },
+  {
+    name: "password_hash", cat: "sec", cap: "Crypto",
+    desc: "Salted CSPRNG multi-round HMAC-SHA256 KDF with constant-time verify & rehash check.",
+    sigs: ["pw_hash(password: Text, iterations: Int) -> Text", "pw_verify(password: Text, encoded: Text) -> Bool", "pw_needs_rehash(encoded: Text, target: Int) -> Bool"]
+  },
+  {
+    name: "idempotency_store", cat: "web", cap: "ACID/WAL",
+    desc: "Persistent SQLite3 WAL idempotency ledger with TTL eviction & conflict detection.",
+    sigs: ["idem_init(db: Int) -> Int", "idem_save(db: Int, key: Text, hash: Text, status: Int, json: Text, now: Int, ttl: Int) -> Int", "idem_check_replay(db: Int, key: Text, hash: Text, now: Int) -> Int"]
+  },
+  {
+    name: "csrf_token", cat: "sec", cap: "Crypto",
+    desc: "Session-bound HMAC-SHA256 CSRF tokens with OS CSPRNG nonces & expiry windows.",
+    sigs: ["csrf_generate(secret: Text, session_id: Text, now_ts: Int) -> Text", "csrf_verify(secret: Text, session_id: Text, tok: Text, now: Int, max_age: Int) -> Int"]
+  },
+  {
+    name: "audit_logger", cat: "sec", cap: "ACID/WAL",
+    desc: "Tamper-evident SHA-256 hash-chained SQLite3 audit log with full integrity verifier.",
+    sigs: ["audit_init(db: Int) -> Int", "audit_append(db: Int, ts: Int, actor_id: Text, action: Text, detail: Text) -> Text", "audit_verify_chain(db: Int) -> Bool"]
+  },
+  {
+    name: "secret_envelope", cat: "sec", cap: "OpenSSL",
+    desc: "Key-versioned AES-256-GCM envelope supporting AAD & zero-downtime key rotation.",
+    sigs: ["env_seal(kid: Text, key: Text, pt: Text, aad: Text) -> Text", "env_open_rotated(k1: Text, key1: Text, k2: Text, key2: Text, env: Text, aad: Text) -> Text", "env_rotate(...) -> Text"]
+  },
+  {
+    name: "http_cors", cat: "web", cap: "Security",
+    desc: "Exact-origin CORS allowlist blocking wildcard+credentials & strict security headers.",
+    sigs: ["cors_origin_allowed(origin: Text, allowlist: Text) -> Bool", "cors_build_headers(...) -> Text", "http_security_headers() -> Text"]
+  },
+  {
+    name: "metrics_prometheus", cat: "web", cap: "Observability",
+    desc: "Named SQLite3-backed counter/gauge registry exporting Prometheus text format 0.0.4.",
+    sigs: ["pmet_new() -> Int", "pmet_counter_add(db: Int, name: Text, labels: Text, help: Text, delta: Int) -> Int", "pmet_render(db: Int) -> Text"]
+  },
+  {
+    name: "feature_flags", cat: "util", cap: "Deterministic",
+    desc: "SHA-256 consistent percentage rollout (0..99) with allowlist, denylist & A/B variants.",
+    sigs: ["flag_bucket(flag: Text, subject: Text) -> Int", "flag_is_enabled(flag: Text, subject: Text, pct: Int, allow: Text, deny: Text) -> Bool", "flag_variant(...) -> Text"]
   }
 ];
 

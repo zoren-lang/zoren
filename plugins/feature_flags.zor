@@ -1,0 +1,83 @@
+// Zoren Deterministic Feature Flags & Rollout Evaluator (plugins/feature_flags.zor)
+// SHA-256 consistent bucketing (0..99) with allowlist, denylist, and A/B variant support.
+
+bring crypto
+bring text
+
+open flow flag_hex_nibble(ch: Text) -> Int {
+    if constant_time_compare(ch, "0") { deliver 0 }
+    if constant_time_compare(ch, "1") { deliver 1 }
+    if constant_time_compare(ch, "2") { deliver 2 }
+    if constant_time_compare(ch, "3") { deliver 3 }
+    if constant_time_compare(ch, "4") { deliver 4 }
+    if constant_time_compare(ch, "5") { deliver 5 }
+    if constant_time_compare(ch, "6") { deliver 6 }
+    if constant_time_compare(ch, "7") { deliver 7 }
+    if constant_time_compare(ch, "8") { deliver 8 }
+    if constant_time_compare(ch, "9") { deliver 9 }
+    if constant_time_compare(ch, "a") || constant_time_compare(ch, "A") { deliver 10 }
+    if constant_time_compare(ch, "b") || constant_time_compare(ch, "B") { deliver 11 }
+    if constant_time_compare(ch, "c") || constant_time_compare(ch, "C") { deliver 12 }
+    if constant_time_compare(ch, "d") || constant_time_compare(ch, "D") { deliver 13 }
+    if constant_time_compare(ch, "e") || constant_time_compare(ch, "E") { deliver 14 }
+    if constant_time_compare(ch, "f") || constant_time_compare(ch, "F") { deliver 15 }
+    deliver 0
+}
+
+open flow flag_bucket(flag_name: Text, subject_id: Text) -> Int {
+    flex key = str_concat(flag_name, str_concat(":", subject_id))
+    flex digest = sys_sha256_hex(key)
+    flex acc = 0
+    for i in 0..8 {
+        flex nib = flag_hex_nibble(str_slice(digest, i, 1))
+        acc = (acc * 16) + nib
+    }
+    deliver acc % 100
+}
+
+open flow flag_in_csv(needle: Text, csv: Text) -> Bool {
+    flex target = str_trim(needle)
+    if length(target) == 0 || length(str_trim(csv)) == 0 {
+        deliver false
+    }
+    flex rest = csv
+    flex done = false
+    repeat while !done {
+        flex comma = str_find(rest, ",")
+        flex item = ""
+        if comma < 0 {
+            item = str_trim(rest)
+            done = true
+        } else {
+            item = str_trim(str_slice(rest, 0, comma))
+            rest = str_slice(rest, comma + 1, length(rest) - (comma + 1))
+        }
+        if length(item) > 0 && constant_time_compare(item, target) {
+            deliver true
+        }
+    }
+    deliver false
+}
+
+open flow flag_is_enabled(flag_name: Text, subject_id: Text, rollout_pct: Int, allowlist_csv: Text, denylist_csv: Text) -> Bool {
+    if flag_in_csv(subject_id, denylist_csv) {
+        deliver false
+    }
+    if flag_in_csv(subject_id, allowlist_csv) {
+        deliver true
+    }
+    if rollout_pct <= 0 { deliver false }
+    if rollout_pct >= 100 { deliver true }
+    deliver flag_bucket(flag_name, subject_id) < rollout_pct
+}
+
+open flow flag_variant(flag_name: Text, subject_id: Text, pct_a: Int, pct_b: Int) -> Text {
+    flex bucket = flag_bucket(flag_name, subject_id)
+    if bucket < pct_a {
+        deliver "A"
+    }
+    if bucket < (pct_a + pct_b) {
+        deliver "B"
+    }
+    deliver "control"
+}

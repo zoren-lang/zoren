@@ -1,0 +1,93 @@
+// Zoren Prometheus Text Format 0.0.4 Metrics Registry (plugins/metrics_prometheus.zor)
+// Named SQLite3-backed counter/gauge registry with # HELP, # TYPE, and label support.
+
+bring sqlite
+bring text
+
+open flow pmet_init(db: Int) -> Int {
+    deliver db_exec(db, "CREATE TABLE IF NOT EXISTS zoren_prom_metrics (metric_key TEXT PRIMARY KEY, name TEXT NOT NULL, labels TEXT NOT NULL, mtype TEXT NOT NULL, help_text TEXT NOT NULL, value INTEGER NOT NULL);")
+}
+
+open flow pmet_new() -> Int {
+    flex db = db_open(":memory:")
+    if db == 0 { deliver 0 }
+    pmet_init(db)
+    deliver db
+}
+
+open flow pmet_close(db: Int) -> Int {
+    deliver db_close(db)
+}
+
+flow pmet_make_key(name: Text, labels: Text) -> Text {
+    if length(labels) == 0 {
+        deliver name
+    }
+    flex k = str_concat(name, "{")
+    k = str_concat(k, labels)
+    deliver str_concat(k, "}")
+}
+
+open flow pmet_counter_add(db: Int, name: Text, labels: Text, help_text: Text, delta: Int) -> Int {
+    if length(name) == 0 { deliver -1 }
+    flex d = delta
+    if d < 0 { d = 0 }
+    flex key = pmet_make_key(name, labels)
+    flex d_str = int_to_str(d)
+    flex sql = str_concat("INSERT INTO zoren_prom_metrics (metric_key, name, labels, mtype, help_text, value) VALUES (?, ?, ?, 'counter', ?, ", str_concat(d_str, str_concat(") ON CONFLICT(metric_key) DO UPDATE SET value = value + ", d_str)))
+    deliver db_exec_4(db, sql, key, name, labels, help_text)
+}
+
+open flow pmet_counter_inc(db: Int, name: Text, labels: Text) -> Int {
+    deliver pmet_counter_add(db, name, labels, "", 1)
+}
+
+open flow pmet_gauge_set(db: Int, name: Text, labels: Text, help_text: Text, val: Int) -> Int {
+    if length(name) == 0 { deliver -1 }
+    flex key = pmet_make_key(name, labels)
+    flex v_str = int_to_str(val)
+    flex sql = str_concat("INSERT INTO zoren_prom_metrics (metric_key, name, labels, mtype, help_text, value) VALUES (?, ?, ?, 'gauge', ?, ", str_concat(v_str, str_concat(") ON CONFLICT(metric_key) DO UPDATE SET value = ", v_str)))
+    deliver db_exec_4(db, sql, key, name, labels, help_text)
+}
+
+open flow pmet_get(db: Int, name: Text, labels: Text) -> Int {
+    flex key = pmet_make_key(name, labels)
+    deliver db_query_1_int(db, "SELECT value FROM zoren_prom_metrics WHERE metric_key = ?", key)
+}
+
+open flow pmet_count(db: Int) -> Int {
+    deliver db_scalar_int(db, "SELECT COUNT(*) FROM zoren_prom_metrics")
+}
+
+open flow pmet_render(db: Int) -> Text {
+    flex total = pmet_count(db)
+    if total == 0 { deliver "" }
+
+    flex out = ""
+    flex cursor = ""
+    flex last_name = ""
+    flex i = 0
+
+    repeat while i < total {
+        flex next_key = db_query_1_text(db, "SELECT metric_key FROM zoren_prom_metrics WHERE metric_key > ? ORDER BY metric_key ASC LIMIT 1", cursor)
+        if length(next_key) == 0 { break }
+
+        flex mname = db_query_1_text(db, "SELECT name FROM zoren_prom_metrics WHERE metric_key = ?", next_key)
+        flex mtype = db_query_1_text(db, "SELECT mtype FROM zoren_prom_metrics WHERE metric_key = ?", next_key)
+        flex mhelp = db_query_1_text(db, "SELECT help_text FROM zoren_prom_metrics WHERE metric_key = ?", next_key)
+        flex mval = db_query_1_int(db, "SELECT value FROM zoren_prom_metrics WHERE metric_key = ?", next_key)
+
+        if !constant_time_compare(mname, last_name) {
+            if length(mhelp) > 0 {
+                out = str_concat(out, str_concat("# HELP ", str_concat(mname, str_concat(" ", str_concat(mhelp, "\n")))))
+            }
+            out = str_concat(out, str_concat("# TYPE ", str_concat(mname, str_concat(" ", str_concat(mtype, "\n")))))
+            last_name = mname
+        }
+
+        out = str_concat(out, str_concat(next_key, str_concat(" ", str_concat(int_to_str(mval), "\n"))))
+        cursor = next_key
+        i = i + 1
+    }
+    deliver out
+}
