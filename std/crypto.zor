@@ -94,3 +94,17 @@ open flow gcm_decrypt(key_hex_or_pass: Text, envelope: Text, aad: Text) -> Text 
 open flow gcm_verify(key_hex_or_pass: Text, envelope: Text, aad: Text) -> Bool {
     deliver aes256_gcm_verify(key_hex_or_pass, envelope, aad)
 }
+
+// RFC 9106 Argon2id Memory-Hard Password Hashing (OpenSSL 3.5+ native EVP_KDF)
+// PHC format: "$argon2id$v=19$m=<kib>,t=<iters>,p=<lanes>$<salt_b64>$<hash_b64>"
+open flow kdf_argon2id_hash(password: Text, mem_kib: Int, iterations: Int, lanes: Int) -> Text {
+    deliver argon2id_hash(password, mem_kib, iterations, lanes)
+}
+
+open flow kdf_argon2id_default(password: Text) -> Text {
+    deliver argon2id_hash(password, 65536, 3, 1)
+}
+
+open flow kdf_argon2id_verify(password: Text, phc: Text) -> Bool {
+    deliver argon2id_verify(password, phc) == 1
+}

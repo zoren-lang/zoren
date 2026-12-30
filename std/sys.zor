@@ -68,3 +68,24 @@ open flow sys_get_pid() -> Int {
 open flow sys_get_ppid() -> Int {
     deliver 1000
 }
+
+// Per-request dynamic string arena lifecycle (prevents unbounded RSS growth in long-running servers)
+open flow sys_arena_checkpoint() -> Int {
+    deliver arena_checkpoint()
+}
+
+open flow sys_arena_reset(mark: Int) -> Int {
+    deliver arena_reset(mark)
+}
+
+open flow sys_arena_used_bytes() -> Int {
+    deliver arena_used_bytes()
+}
+
+open flow sys_http_arena_reset() -> Int {
+    deliver ent_arena_reset()
+}
+
+open flow sys_http_arena_used_bytes() -> Int {
+    deliver ent_arena_used_bytes()
+}
