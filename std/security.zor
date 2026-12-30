@@ -47,14 +47,13 @@ open flow security_verify_canary(canary_val: Int, expected_val: Int) -> Bool {
 }
 
 open flow security_memcmp_const_time(buf1: Int, buf2: Int, len_bytes: Int) -> Bool {
+    if len_bytes < 0 { deliver false }
     flex diff = 0
     flex i = 0
     repeat while i < len_bytes {
         flex b1 = mem_read_byte(buf1, i)
         flex b2 = mem_read_byte(buf2, i)
-        if b1 != b2 {
-            diff = diff + 1
-        }
+        diff = diff | (b1 ^ b2)
         i = i + 1
     }
     deliver diff == 0
