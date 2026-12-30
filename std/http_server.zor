@@ -6,6 +6,21 @@ open flow server_new(port: Int) -> Int {
     deliver http_srv_create(port)
 }
 
+// Defaults to "127.0.0.1" (loopback-safe). Pass "0.0.0.0" explicitly only behind firewall/TLS.
+open flow server_bind(srv: Int, host: Text) -> Int {
+    deliver http_srv_set_bind_host(srv, host)
+}
+
+// Enforces constant-time auth token check (Authorization: Bearer <tok> OR ?token=<tok>) on an SSE prefix BEFORE upgrade.
+open flow server_sse_auth(srv: Int, path_prefix: Text, token: Text) -> Int {
+    deliver http_srv_set_sse_auth(srv, path_prefix, token)
+}
+
+// Per-IP sliding-window request limit (requests/sec; default 100, 0 disables).
+open flow server_rate_limit(srv: Int, max_per_sec: Int) -> Int {
+    deliver http_srv_set_rate_limit(srv, max_per_sec)
+}
+
 open flow server_static(srv: Int, method: Text, path: Text, status: Int, content_type: Text, body: Text) -> Int {
     deliver http_srv_add_static(srv, method, path, status, content_type, body)
 }
