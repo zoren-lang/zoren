@@ -89,3 +89,12 @@ open flow sys_http_arena_reset() -> Int {
 open flow sys_http_arena_used_bytes() -> Int {
     deliver ent_arena_used_bytes()
 }
+
+// Generational safe buffer handles (bounds-checked, alignment-safe, wiped on free, UAF/double-free guarded)
+open flow safe_buf_new(bytes: Int) -> Int { deliver sbuf_alloc(bytes) }
+open flow safe_buf_len(handle: Int) -> Int { deliver sbuf_len(handle) }
+open flow safe_buf_read_byte(handle: Int, offset: Int) -> Int { deliver sbuf_read_byte(handle, offset) }
+open flow safe_buf_write_byte(handle: Int, offset: Int, val: Int) -> Int { deliver sbuf_write_byte(handle, offset, val) }
+open flow safe_buf_read_i64(handle: Int, offset: Int) -> Int { deliver sbuf_read_i64(handle, offset) }
+open flow safe_buf_write_i64(handle: Int, offset: Int, val: Int) -> Int { deliver sbuf_write_i64(handle, offset, val) }
+open flow safe_buf_free(handle: Int) -> Int { deliver sbuf_free(handle) }
