@@ -535,6 +535,11 @@
             <td>ARM64 PAC/BTI, Stack Canaries (SSP), Full RELRO/PIE, 512-slot string ring, quote-doubling SQL builder, HS256 JWT allowlist.</td>
           </tr>
           <tr>
+            <td><strong>Full-Stack Runtime</strong></td>
+            <td><code>sqlite</code> · <code>crypto</code> · <code>net</code> · <code>http_server</code> · <code>qr_code</code></td>
+            <td>Native <code>libsqlite3</code> ACID/WAL DB (<code>UNIQUE</code>, FK, JSON rows), FIPS AES-256-GCM, concurrent <code>pthread</code> HTTP/1.1 + SSE server, <code>libcurl</code> HTTPS client &amp; signed webhooks, and ISO/IEC 18004 QR Code SVG/ASCII generator.</td>
+          </tr>
+          <tr>
             <td><strong>Targets &amp; Intrinsics</strong></td>
             <td><code>host_os()</code> / <code>target_arch()</code> / <code>ptr_bits()</code></td>
             <td>Compile natively via AArch64 ASM, portable C11 (<code>x86_64</code>, <code>macOS</code>, <code>Windows</code>, <code>RISC-V</code>, <code>ARMv7</code>, <code>FreeBSD</code>), or <code>Wasm32</code>.</td>
@@ -606,13 +611,13 @@
         <h2 class="sec-title">Built-In Module &amp; Signature Browser</h2>
         <p class="sec-sub">Click any module card below to inspect verified exported flow signatures and copy its <code>bring</code> import.</p>
       </div>
-      <span class="sec-label">108 modules included</span>
+      <span class="sec-label">109 plugins + stdlib</span>
     </div>
 
     <div class="mod-controls">
       <input class="search-input" id="plugin-search" type="text" placeholder="filter modules or functions..." oninput="renderPlugins()">
       <div class="tabs" style="margin:0" id="plugin-cats">
-        <button class="tab active" onclick="filterPlugins('all', this)">all (21 featured)</button>
+        <button class="tab active" onclick="filterPlugins('all', this)">all (24 featured)</button>
         <button class="tab" onclick="filterPlugins('web', this)">web</button>
         <button class="tab" onclick="filterPlugins('sec', this)">security</button>
         <button class="tab" onclick="filterPlugins('dist', this)">distributed</button>
@@ -1063,6 +1068,21 @@ const plugins = [
     name: "retry_backoff", cat: "dist", cap: "PureMemory",
     desc: "Exponential backoff, jitter, and transient retry budget helpers.",
     sigs: ["Deterministic retry window & exponential cap calculation"]
+  },
+  {
+    name: "sqlite", cat: "web", cap: "ACID/WAL",
+    desc: "Persistent native libsqlite3 engine with WAL, UNIQUE, FK, transactions & JSON.",
+    sigs: ["db_open(path: Text) -> Int", "db_exec_3(db: Int, sql: Text, p1: Text, p2: Text, p3: Text) -> Int", "db_query_json(db: Int, sql: Text) -> Text", "db_begin_immediate(db: Int) -> Int"]
+  },
+  {
+    name: "http_server", cat: "web", cap: "Concurrent",
+    desc: "Multi-threaded pthread HTTP/1.1 server with live Server-Sent Events (SSE) push.",
+    sigs: ["server_new(port: Int) -> Int", "server_sse_route(srv: Int, prefix: Text) -> Int", "server_sse_push(srv: Int, ch: Text, ev: Text, data: Text) -> Int", "server_next_request(srv: Int, timeout_ms: Int) -> Int"]
+  },
+  {
+    name: "qr_code", cat: "util", cap: "PureMemory",
+    desc: "ISO/IEC 18004 Model 2 QR Code generator (ECC-M, versions 1-10) outputting SVG & ASCII.",
+    sigs: ["qr_render_svg(data: Text, module_px: Int, margin: Int) -> Text", "qr_render_ascii(data: Text) -> Text", "qr_get_version(data: Text) -> Int"]
   }
 ];
 

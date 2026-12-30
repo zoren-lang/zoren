@@ -86,3 +86,31 @@ open flow net_frame_packet(payload: Text) -> Text {
     flex len = length(payload)
     deliver concat(concat("[LEN:", int_to_str(len)), concat("]", payload))
 }
+
+// ----------------------------------------------------------------------------
+// Real Outbound HTTP/HTTPS Client (libcurl + TLS 1.2/1.3 + Signed Webhooks)
+// ----------------------------------------------------------------------------
+
+open flow http_get(url: Text) -> Int {
+    deliver https_get(url)
+}
+
+open flow http_post_json(url: Text, json_body: Text, extra_header: Text) -> Int {
+    deliver https_post_json(url, json_body, extra_header)
+}
+
+open flow http_request(method: Text, url: Text, body: Text, headers_nl: Text, timeout_ms: Int) -> Int {
+    deliver https_request(method, url, body, headers_nl, timeout_ms)
+}
+
+open flow http_response_body() -> Text {
+    deliver https_last_body()
+}
+
+open flow http_last_error() -> Text {
+    deliver https_last_error()
+}
+
+open flow deliver_signed_webhook(url: Text, secret: Text, timestamp: Int, payload: Text, timeout_ms: Int) -> Int {
+    deliver webhook_deliver_signed(url, secret, timestamp, payload, timeout_ms)
+}

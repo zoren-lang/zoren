@@ -1,0 +1,90 @@
+// Zoren Persistent ACID SQLite3 Database Module (std/sqlite.zor)
+// Backed by native libsqlite3 with WAL mode, synchronous=FULL, foreign keys,
+// busy_timeout=5000ms, BEGIN IMMEDIATE transactions, UNIQUE constraints,
+// parameterized prepared statements (SQLi-proof), and JSON row output.
+
+open flow db_open(path: Text) -> Int {
+    deliver sqlite3_open_db(path)
+}
+
+open flow db_close(db: Int) -> Int {
+    deliver sqlite3_close_db(db)
+}
+
+open flow db_exec(db: Int, sql: Text) -> Int {
+    deliver sqlite3_exec_sql(db, sql)
+}
+
+open flow db_last_error(db: Int) -> Text {
+    deliver sqlite3_last_error(db)
+}
+
+open flow db_changes(db: Int) -> Int {
+    deliver sqlite3_changes(db)
+}
+
+open flow db_last_insert_id(db: Int) -> Int {
+    deliver sqlite3_last_insert_id(db)
+}
+
+open flow db_begin_immediate(db: Int) -> Int {
+    deliver sqlite3_begin_immediate(db)
+}
+
+open flow db_commit(db: Int) -> Int {
+    deliver sqlite3_commit(db)
+}
+
+open flow db_rollback(db: Int) -> Int {
+    deliver sqlite3_rollback(db)
+}
+
+open flow db_query_json(db: Int, sql: Text) -> Text {
+    deliver sqlite3_query_json(db, sql)
+}
+
+open flow db_query_1_json(db: Int, sql: Text, p1: Text) -> Text {
+    deliver sqlite3_query_1_json(db, sql, p1)
+}
+
+open flow db_query_2_json(db: Int, sql: Text, p1: Text, p2: Text) -> Text {
+    deliver sqlite3_query_2_json(db, sql, p1, p2)
+}
+
+open flow db_scalar_text(db: Int, sql: Text) -> Text {
+    deliver sqlite3_query_scalar_text(db, sql)
+}
+
+open flow db_scalar_int(db: Int, sql: Text) -> Int {
+    deliver sqlite3_query_scalar_int(db, sql)
+}
+
+open flow db_query_1_text(db: Int, sql: Text, p1: Text) -> Text {
+    deliver sqlite3_query_1_text(db, sql, p1)
+}
+
+open flow db_query_1_int(db: Int, sql: Text, p1: Text) -> Int {
+    deliver sqlite3_query_1_int(db, sql, p1)
+}
+
+open flow db_exec_1(db: Int, sql: Text, p1: Text) -> Int {
+    deliver sqlite3_exec_1(db, sql, p1)
+}
+
+open flow db_exec_2(db: Int, sql: Text, p1: Text, p2: Text) -> Int {
+    deliver sqlite3_exec_2(db, sql, p1, p2)
+}
+
+open flow db_exec_3(db: Int, sql: Text, p1: Text, p2: Text, p3: Text) -> Int {
+    deliver sqlite3_exec_3(db, sql, p1, p2, p3)
+}
+
+open flow db_exec_4(db: Int, sql: Text, p1: Text, p2: Text, p3: Text, p4: Text) -> Int {
+    deliver sqlite3_exec_4(db, sql, p1, p2, p3, p4)
+}
+
+// SQLite error codes
+open flow db_ok() -> Int { deliver 0 }
+open flow db_constraint_error() -> Int { deliver 19 }
+open flow db_row() -> Int { deliver 100 }
+open flow db_done() -> Int { deliver 101 }

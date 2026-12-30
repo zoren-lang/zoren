@@ -9,7 +9,7 @@
 [![Arch](https://img.shields.io/badge/targets-x86__64%20%7C%20ARM64%20%7C%20RISC--V%20%7C%20ARMv7%20%7C%20Wasm32-green.svg)](https://github.com/zoren-lang/zoren)
 [![OS](https://img.shields.io/badge/os-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20FreeBSD-blue.svg)](https://github.com/zoren-lang/zoren)
 [![Tests](https://img.shields.io/badge/tests-300%2F300%20passed-brightgreen.svg)](https://github.com/zoren-lang/zoren)
-[![Plugins](https://img.shields.io/badge/plugins-108%20native-purple.svg)](plugins)
+[![Plugins](https://img.shields.io/badge/plugins-109%20native-purple.svg)](plugins)
 [![Python SDK](https://img.shields.io/badge/python%20sdk-pyzoren%20v1.0-3776AB.svg?logo=python&logoColor=white)](pyzoren)
 [![VS Code](https://img.shields.io/badge/vscode-v1.3.0-007ACC.svg?logo=visualstudiocode&logoColor=white)](dist/zoren-lang-1.3.0.vsix)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE.md)

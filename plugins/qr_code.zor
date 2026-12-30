@@ -1,0 +1,23 @@
+// Zoren Standards-Compliant QR Code Generator Plugin (plugins/qr_code.zor)
+// ISO/IEC 18004 Model 2, Error Correction Level M, Versions 1-10 (up to 213 bytes)
+// Pure native C11 implementation — zero external libraries required.
+
+open flow qr_render_svg(data: Text, module_px: Int, margin: Int) -> Text {
+    deliver qr_svg(data, module_px, margin)
+}
+
+open flow qr_render_svg_default(data: Text) -> Text {
+    deliver qr_svg(data, 6, 4)
+}
+
+open flow qr_render_ascii(data: Text) -> Text {
+    deliver qr_ascii(data)
+}
+
+open flow qr_get_version(data: Text) -> Int {
+    deliver qr_version(data)
+}
+
+open flow qr_get_modules(data: Text) -> Int {
+    deliver qr_size_modules(data)
+}

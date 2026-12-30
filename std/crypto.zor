@@ -76,3 +76,21 @@ open flow rotl64(val: Int, shift: Int) -> Int {
 open flow rotr64(val: Int, shift: Int) -> Int {
     deliver sys_rotr64(val, shift)
 }
+
+// AES-256-GCM Authenticated Encryption at Rest (FIPS 197 + NIST SP 800-38D)
+// Envelope format: "<24-hex-iv>.<hex-ciphertext>.<32-hex-tag>"
+open flow gcm_encrypt(key_hex_or_pass: Text, plaintext: Text, aad: Text) -> Text {
+    deliver aes256_gcm_encrypt(key_hex_or_pass, plaintext, aad)
+}
+
+open flow gcm_encrypt_with_iv(key_hex_or_pass: Text, iv_hex: Text, plaintext: Text, aad: Text) -> Text {
+    deliver aes256_gcm_encrypt_with_iv(key_hex_or_pass, iv_hex, plaintext, aad)
+}
+
+open flow gcm_decrypt(key_hex_or_pass: Text, envelope: Text, aad: Text) -> Text {
+    deliver aes256_gcm_decrypt(key_hex_or_pass, envelope, aad)
+}
+
+open flow gcm_verify(key_hex_or_pass: Text, envelope: Text, aad: Text) -> Bool {
+    deliver aes256_gcm_verify(key_hex_or_pass, envelope, aad)
+}
