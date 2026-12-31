@@ -1,6 +1,6 @@
 {
   "version": "4.7.5",
-  "updated_at": "2026-12-31T03:32:45Z",
+  "updated_at": "2026-12-31T07:54:20Z",
   "repository": "https://github.com/zoren-lang/zoren",
   "std": {
     "ai.zor": "20c906cdf4092904ca6a28bafc84fb5bf952dc835aa3a6dc0ccde73c792229b8",
@@ -205,6 +205,7 @@
     "webhook.zor": "00eb5bf0651a4a35110257b8f73ebf833d3d3077063f55e61e825403abaa7c79",
     "wshub.zor": "d3a5dfb0ca7b1fc033b4a8e8764d5f075eb8ec0981c8dc2bf17f1ab59506469a",
     "yaml_config.zor": "8d030d69df2652d14986e7233f5910f556eed7506b0226c047ec97ec04a0f8e2",
+    "zcf.zor": "25b249d1f0a7d0450c62b1ff0fee51c1f7bb9c95f059fbf3d1dc9083bfac7352",
     "zstd.zor": "99dbcc4d287dd491d84c5f701e885c8af5addd9f68752f6911be3b877886c7fa"
   }
 }

@@ -1,0 +1,109 @@
+// Zero-Ambiguity Config Format (ZCF v1.0) Parser & Validator
+bring text
+bring crypto
+
+open flow zcf_has_header(doc: Text) -> Bool {
+    flex rest = doc
+    flex total = length(rest)
+    flex pos = 0
+    repeat while pos < total {
+        flex slice_rest = str_slice(rest, pos, total - pos)
+        flex nl = str_find(slice_rest, "\n")
+        flex line = ""
+        if nl < 0 {
+            line = slice_rest
+            pos = total
+        } else {
+            line = str_slice(slice_rest, 0, nl)
+            pos = pos + nl + 1
+        }
+        flex trimmed = str_trim(line)
+        if length(trimmed) > 0 && !starts_with(trimmed, "#") {
+            deliver constant_time_compare(trimmed, "@zcf 1")
+        }
+    }
+    deliver false
+}
+
+open flow zcf_has_sig(doc: Text) -> Bool {
+    deliver contains(doc, "\n@sig ed25519:") || starts_with(doc, "@sig ed25519:")
+}
+
+open flow zcf_validate(doc: Text) -> Bool {
+    if length(doc) == 0 || length(doc) > 1048576 { deliver false }
+    if !zcf_has_header(doc) { deliver false }
+    if contains(doc, "\t") {
+        // Check tabs are not used as indentation
+        if contains(doc, "\n\t") || starts_with(doc, "\t") { deliver false }
+    }
+    deliver true
+}
+
+open flow zcf_get_raw(doc: Text, section: Text, key: Text) -> Text {
+    flex total = length(doc)
+    flex pos = 0
+    flex active_sec = ""
+    flex sec_header = ""
+    if length(section) > 0 {
+        sec_header = str_concat(section, ":")
+    }
+    repeat while pos < total {
+        flex rest = str_slice(doc, pos, total - pos)
+        flex nl = str_find(rest, "\n")
+        flex line = ""
+        if nl < 0 {
+            line = rest
+            pos = total
+        } else {
+            line = str_slice(rest, 0, nl)
+            pos = pos + nl + 1
+        }
+        flex trimmed = str_trim(line)
+        if length(trimmed) == 0 || starts_with(trimmed, "#") || starts_with(trimmed, "@") {
+            // skip
+        } else {
+            flex is_indented = starts_with(line, "  ")
+            if !is_indented && ends_with(trimmed, ":") {
+                active_sec = str_slice(trimmed, 0, length(trimmed) - 1)
+            } else {
+                flex sec_ok = (length(section) == 0 && !is_indented) || (length(section) > 0 && constant_time_compare(active_sec, section))
+                if sec_ok {
+                    flex prefix = str_concat(key, " ")
+                    if starts_with(trimmed, prefix) {
+                        flex val = str_trim(str_slice(trimmed, length(prefix), length(trimmed) - length(prefix)))
+                        deliver val
+                    }
+                }
+            }
+        }
+    }
+    deliver ""
+}
+
+open flow zcf_get_str(doc: Text, section: Text, key: Text) -> Text {
+    flex raw = zcf_get_raw(doc, section, key)
+    if length(raw) >= 2 && starts_with(raw, "\"") && ends_with(raw, "\"") {
+        deliver str_slice(raw, 1, length(raw) - 2)
+    }
+    deliver raw
+}
+
+open flow zcf_get_int(doc: Text, section: Text, key: Text, fallback: Int) -> Int {
+    flex raw = zcf_get_raw(doc, section, key)
+    if length(raw) == 0 { deliver fallback }
+    flex clean = replace(raw, "_", "")
+    deliver to_int(clean)
+}
+
+open flow zcf_get_bool(doc: Text, section: Text, key: Text, fallback: Bool) -> Bool {
+    flex raw = zcf_get_raw(doc, section, key)
+    if constant_time_compare(raw, "true") { deliver true }
+    if constant_time_compare(raw, "false") { deliver false }
+    deliver fallback
+}
+
+open flow zcf_is_hash(val: Text) -> Bool {
+    if starts_with(val, "sha256:") && length(val) == 71 { deliver true }
+    if starts_with(val, "sha512:") && length(val) == 135 { deliver true }
+    deliver false
+}
