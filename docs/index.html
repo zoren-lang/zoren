@@ -965,22 +965,22 @@ function selectSolution(idx, btn) {
 
 const plugins = [
   {
-    name: "http_router", cat: "web", cap: "PureMemory",
+    name: "router", cat: "web", cap: "PureMemory",
     desc: "HTTP/1.1 parser, :param route matching, and response builder.",
     sigs: ["http_req_method(raw_req: Text) -> Text", "http_route_param(pattern: Text, path: Text, param: Text) -> Text", "http_build_response(status: Int, ctype: Text, body: Text) -> Text"]
   },
   {
-    name: "sql_query_builder", cat: "web", cap: "PureMemory",
+    name: "sqlq", cat: "web", cap: "PureMemory",
     desc: "Pipeline SQL builder with quote-doubling and identifier sanitization.",
     sigs: ["sql_select(table: Text, cols: Text) -> Text", "sql_where_eq(query: Text, col: Text, val: Text) -> Text", "sql_limit(query: Text, count: Int) -> Text"]
   },
   {
-    name: "rate_limiter_gcra", cat: "web", cap: "PureMemory",
+    name: "gcra", cat: "web", cap: "PureMemory",
     desc: "Zero-burst Generic Cell Rate Algorithm virtual scheduler.",
     sigs: ["gcra_new(interval_ms: Int, burst_ms: Int) -> Int", "gcra_allow(limiter: Int, now_ms: Int) -> Bool", "gcra_free(limiter: Int) -> Void"]
   },
   {
-    name: "webhook_verifier", cat: "sec", cap: "Crypto",
+    name: "webhook", cat: "sec", cap: "Crypto",
     desc: "Constant-time HMAC-SHA256 webhook signer & timestamp replay guard.",
     sigs: ["webhook_sign(secret: Text, ts: Int, payload: Text) -> Text", "webhook_verify(secret: Text, sig: Text, payload: Text, now: Int, tol: Int) -> Int"]
   },
@@ -990,12 +990,12 @@ const plugins = [
     sigs: ["jwt_sign(sub: Text, role: Text, exp: Int, secret: Text) -> Text", "jwt_verify(token: Text, secret: Text) -> Bool"]
   },
   {
-    name: "rbac_policy", cat: "sec", cap: "PureMemory",
+    name: "rbac", cat: "sec", cap: "PureMemory",
     desc: "Bitmask RBAC role & permission policy engine.",
     sigs: ["rbac_create() -> Int", "rbac_define_role(rbac: Int, role_id: Int, mask: Int)", "rbac_authorize_user(rbac: Int, user_id: Int, perm: Int) -> Bool"]
   },
   {
-    name: "raft_consensus", cat: "dist", cap: "PureMemory",
+    name: "raft", cat: "dist", cap: "PureMemory",
     desc: "Raft leader election, term management, and log replication.",
     sigs: ["raft_new(node_id: Int, cluster_size: Int) -> Int", "raft_start_election(node: Int) -> Int", "raft_leader_propose(node: Int, cmd_id: Int, val: Int) -> Int"]
   },
@@ -1005,7 +1005,7 @@ const plugins = [
     sigs: ["actor_spawn(...) / mailbox message dispatch & supervision"]
   },
   {
-    name: "vector_hnsw", cat: "ai", cap: "PureMemory",
+    name: "hnsw", cat: "ai", cap: "PureMemory",
     desc: "HNSW approximate nearest neighbor index for fast embeddings.",
     sigs: ["Multi-layer graph insert & cosine similarity KNN search"]
   },
@@ -1015,12 +1015,12 @@ const plugins = [
     sigs: ["Zero-dependency in-memory vector storage & cosine search"]
   },
   {
-    name: "llm_inference", cat: "ai", cap: "PureMemory",
+    name: "llm", cat: "ai", cap: "PureMemory",
     desc: "KV-cache management and token sampling primitives.",
     sigs: ["Cache allocation & logit temperature/top-k sampling steps"]
   },
   {
-    name: "zstandard_frame", cat: "ai", cap: "PureMemory",
+    name: "zstd", cat: "ai", cap: "PureMemory",
     desc: "RFC 8878 Zstandard frame descriptor & block header inspector.",
     sigs: ["Frame magic, window descriptor, and block header decoding"]
   },
@@ -1060,12 +1060,12 @@ const plugins = [
     sigs: ["b58_is_valid(token: Text) -> Bool", "b58_encode_u64(val: Int) -> Text", "b58_short_fingerprint(input: Text) -> Text"]
   },
   {
-    name: "circuit_breaker", cat: "dist", cap: "PureMemory",
+    name: "breaker", cat: "dist", cap: "PureMemory",
     desc: "Fault-tolerance Closed/Open/HalfOpen circuit breaker state machine.",
     sigs: ["circuit_breaker_new(thresh: Int, timeout_ms: Int) -> Int", "circuit_breaker_allow_request(cb: Int) -> Bool"]
   },
   {
-    name: "retry_backoff", cat: "dist", cap: "PureMemory",
+    name: "retry", cat: "dist", cap: "PureMemory",
     desc: "Exponential backoff, jitter, and transient retry budget helpers.",
     sigs: ["Deterministic retry window & exponential cap calculation"]
   },
@@ -1075,52 +1075,52 @@ const plugins = [
     sigs: ["db_open(path: Text) -> Int", "db_exec_3(db: Int, sql: Text, p1: Text, p2: Text, p3: Text) -> Int", "db_query_json(db: Int, sql: Text) -> Text", "db_begin_immediate(db: Int) -> Int"]
   },
   {
-    name: "http_server", cat: "web", cap: "Concurrent",
+    name: "server", cat: "web", cap: "Concurrent",
     desc: "Multi-threaded pthread HTTP/1.1 server with live Server-Sent Events (SSE) push.",
     sigs: ["server_new(port: Int) -> Int", "server_sse_route(srv: Int, prefix: Text) -> Int", "server_sse_push(srv: Int, ch: Text, ev: Text, data: Text) -> Int", "server_next_request(srv: Int, timeout_ms: Int) -> Int"]
   },
   {
-    name: "qr_code", cat: "util", cap: "PureMemory",
+    name: "qr", cat: "util", cap: "PureMemory",
     desc: "ISO/IEC 18004 Model 2 QR Code generator (ECC-M, versions 1-10) outputting SVG & ASCII.",
     sigs: ["qr_render_svg(data: Text, module_px: Int, margin: Int) -> Text", "qr_render_ascii(data: Text) -> Text", "qr_get_version(data: Text) -> Int"]
   },
   {
-    name: "password_hash", cat: "sec", cap: "Crypto",
+    name: "pwhash", cat: "sec", cap: "Crypto",
     desc: "Salted CSPRNG multi-round HMAC-SHA256 KDF with constant-time verify & rehash check.",
     sigs: ["pw_hash(password: Text, iterations: Int) -> Text", "pw_verify(password: Text, encoded: Text) -> Bool", "pw_needs_rehash(encoded: Text, target: Int) -> Bool"]
   },
   {
-    name: "idempotency_store", cat: "web", cap: "ACID/WAL",
+    name: "idemp", cat: "web", cap: "ACID/WAL",
     desc: "Persistent SQLite3 WAL idempotency ledger with TTL eviction & conflict detection.",
     sigs: ["idem_init(db: Int) -> Int", "idem_save(db: Int, key: Text, hash: Text, status: Int, json: Text, now: Int, ttl: Int) -> Int", "idem_check_replay(db: Int, key: Text, hash: Text, now: Int) -> Int"]
   },
   {
-    name: "csrf_token", cat: "sec", cap: "Crypto",
+    name: "csrf", cat: "sec", cap: "Crypto",
     desc: "Session-bound HMAC-SHA256 CSRF tokens with OS CSPRNG nonces & expiry windows.",
     sigs: ["csrf_generate(secret: Text, session_id: Text, now_ts: Int) -> Text", "csrf_verify(secret: Text, session_id: Text, tok: Text, now: Int, max_age: Int) -> Int"]
   },
   {
-    name: "audit_logger", cat: "sec", cap: "ACID/WAL",
+    name: "audit", cat: "sec", cap: "ACID/WAL",
     desc: "Tamper-evident SHA-256 hash-chained SQLite3 audit log with full integrity verifier.",
     sigs: ["audit_init(db: Int) -> Int", "audit_append(db: Int, ts: Int, actor_id: Text, action: Text, detail: Text) -> Text", "audit_verify_chain(db: Int) -> Bool"]
   },
   {
-    name: "secret_envelope", cat: "sec", cap: "OpenSSL",
+    name: "envelope", cat: "sec", cap: "OpenSSL",
     desc: "Key-versioned AES-256-GCM envelope supporting AAD & zero-downtime key rotation.",
     sigs: ["env_seal(kid: Text, key: Text, pt: Text, aad: Text) -> Text", "env_open_rotated(k1: Text, key1: Text, k2: Text, key2: Text, env: Text, aad: Text) -> Text", "env_rotate(...) -> Text"]
   },
   {
-    name: "http_cors", cat: "web", cap: "Security",
+    name: "cors", cat: "web", cap: "Security",
     desc: "Exact-origin CORS allowlist blocking wildcard+credentials & strict security headers.",
     sigs: ["cors_origin_allowed(origin: Text, allowlist: Text) -> Bool", "cors_build_headers(...) -> Text", "http_security_headers() -> Text"]
   },
   {
-    name: "metrics_prometheus", cat: "web", cap: "Observability",
+    name: "prom", cat: "web", cap: "Observability",
     desc: "Named SQLite3-backed counter/gauge registry exporting Prometheus text format 0.0.4.",
     sigs: ["pmet_new() -> Int", "pmet_counter_add(db: Int, name: Text, labels: Text, help: Text, delta: Int) -> Int", "pmet_render(db: Int) -> Text"]
   },
   {
-    name: "feature_flags", cat: "util", cap: "Deterministic",
+    name: "flags", cat: "util", cap: "Deterministic",
     desc: "SHA-256 consistent percentage rollout (0..99) with allowlist, denylist & A/B variants.",
     sigs: ["flag_bucket(flag: Text, subject: Text) -> Int", "flag_is_enabled(flag: Text, subject: Text, pct: Int, allow: Text, deny: Text) -> Bool", "flag_variant(...) -> Text"]
   }
