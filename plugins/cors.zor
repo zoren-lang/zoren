@@ -1,0 +1,78 @@
+// Zoren Safe HTTP CORS & Security Headers Builder (plugins/cors.zor)
+// Strict exact-origin allowlist matching that blocks wildcard + credentials misconfigurations.
+
+bring crypto
+bring text
+
+open flow cors_origin_allowed(origin: Text, allowlist_csv: Text) -> Bool {
+    flex norm_origin = str_trim(origin)
+    if length(norm_origin) == 0 { deliver false }
+
+    flex rest = allowlist_csv
+    flex done = false
+    repeat while !done {
+        flex comma = str_find(rest, ",")
+        flex entry = ""
+        if comma < 0 {
+            entry = str_trim(rest)
+            done = true
+        } else {
+            entry = str_trim(str_slice(rest, 0, comma))
+            rest = str_slice(rest, comma + 1, length(rest) - (comma + 1))
+        }
+        if length(entry) > 0 {
+            if constant_time_compare(entry, norm_origin) {
+                deliver true
+            }
+        }
+    }
+    deliver false
+}
+
+open flow http_security_headers() -> Text {
+    deliver "X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Opener-Policy: same-origin\r\n"
+}
+
+open flow http_hsts_header(max_age_sec: Int) -> Text {
+    flex age = max_age_sec
+    if age < 0 { age = 0 }
+    flex hdr = str_concat("Strict-Transport-Security: max-age=", int_to_str(age))
+    deliver str_concat(hdr, "; includeSubDomains\r\n")
+}
+
+open flow cors_build_headers(origin: Text, allowlist_csv: Text, methods: Text, headers: Text, allow_credentials: Bool) -> Text {
+    flex norm_origin = str_trim(origin)
+    flex norm_list = str_trim(allowlist_csv)
+    flex base = "Vary: Origin\r\n"
+
+    // OWASP guard: never combine wildcard "*" with Access-Control-Allow-Credentials: true
+    if constant_time_compare(norm_list, "*") {
+        if allow_credentials {
+            deliver base
+        }
+        flex out = str_concat(base, "Access-Control-Allow-Origin: *\r\n")
+        if length(methods) > 0 {
+            out = str_concat(out, str_concat("Access-Control-Allow-Methods: ", str_concat(methods, "\r\n")))
+        }
+        if length(headers) > 0 {
+            out = str_concat(out, str_concat("Access-Control-Allow-Headers: ", str_concat(headers, "\r\n")))
+        }
+        deliver out
+    }
+
+    if !cors_origin_allowed(norm_origin, norm_list) {
+        deliver base
+    }
+
+    flex out = str_concat(base, str_concat("Access-Control-Allow-Origin: ", str_concat(norm_origin, "\r\n")))
+    if allow_credentials {
+        out = str_concat(out, "Access-Control-Allow-Credentials: true\r\n")
+    }
+    if length(methods) > 0 {
+        out = str_concat(out, str_concat("Access-Control-Allow-Methods: ", str_concat(methods, "\r\n")))
+    }
+    if length(headers) > 0 {
+        out = str_concat(out, str_concat("Access-Control-Allow-Headers: ", str_concat(headers, "\r\n")))
+    }
+    deliver out
+}

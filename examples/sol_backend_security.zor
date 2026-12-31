@@ -1,7 +1,7 @@
 // Zoren Solution for OWASP / GitHub SQLi & Rate-Limit Traps
 // Runs parameterized SQL builder + zero-burst GCRA rate limiting with zero external ORMs.
-bring sql_query_builder
-bring rate_limiter_gcra
+bring sqlq
+bring gcra
 
 bind uid = "42'; DROP TABLE users; --"
 bind query = sql_select("users", "id, email, role")

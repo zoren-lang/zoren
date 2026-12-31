@@ -1,0 +1,75 @@
+// Zoren Key-Versioned AES-256-GCM Secret Envelope (plugins/envelope.zor)
+// Supports zero-downtime key rotation and Additional Authenticated Data (AAD).
+// Format: "v1:<kid>:<24-hex-iv>.<hex-ciphertext>.<32-hex-tag>"
+
+bring crypto
+bring text
+
+open flow env_seal(kid: Text, key: Text, plaintext: Text, aad: Text) -> Text {
+    if length(kid) == 0 || length(key) == 0 { deliver "" }
+    flex ct = gcm_encrypt(key, plaintext, aad)
+    if length(ct) == 0 { deliver "" }
+    flex out = str_concat("v1:", kid)
+    out = str_concat(out, ":")
+    deliver str_concat(out, ct)
+}
+
+open flow env_extract_kid(envelope: Text) -> Text {
+    if !starts_with(envelope, "v1:") { deliver "" }
+    flex rest = str_slice(envelope, 3, length(envelope) - 3)
+    flex sep = str_find(rest, ":")
+    if sep <= 0 { deliver "" }
+    deliver str_slice(rest, 0, sep)
+}
+
+flow env_extract_payload(envelope: Text) -> Text {
+    if !starts_with(envelope, "v1:") { deliver "" }
+    flex rest = str_slice(envelope, 3, length(envelope) - 3)
+    flex sep = str_find(rest, ":")
+    if sep <= 0 || sep + 1 >= length(rest) { deliver "" }
+    deliver str_slice(rest, sep + 1, length(rest) - (sep + 1))
+}
+
+open flow env_open_with_key(expected_kid: Text, key: Text, envelope: Text, aad: Text) -> Text {
+    flex kid = env_extract_kid(envelope)
+    if !constant_time_compare(kid, expected_kid) { deliver "" }
+    flex payload = env_extract_payload(envelope)
+    if length(payload) == 0 { deliver "" }
+    deliver gcm_decrypt(key, payload, aad)
+}
+
+open flow env_open_rotated(kid1: Text, key1: Text, kid2: Text, key2: Text, envelope: Text, aad: Text) -> Text {
+    flex kid = env_extract_kid(envelope)
+    if length(kid) == 0 { deliver "" }
+    flex payload = env_extract_payload(envelope)
+    if length(payload) == 0 { deliver "" }
+
+    if constant_time_compare(kid, kid1) {
+        deliver gcm_decrypt(key1, payload, aad)
+    }
+    if constant_time_compare(kid, kid2) {
+        deliver gcm_decrypt(key2, payload, aad)
+    }
+    deliver ""
+}
+
+open flow env_verify_rotated(kid1: Text, key1: Text, kid2: Text, key2: Text, envelope: Text, aad: Text) -> Bool {
+    flex kid = env_extract_kid(envelope)
+    if length(kid) == 0 { deliver false }
+    flex payload = env_extract_payload(envelope)
+    if length(payload) == 0 { deliver false }
+
+    if constant_time_compare(kid, kid1) {
+        deliver gcm_verify(key1, payload, aad)
+    }
+    if constant_time_compare(kid, kid2) {
+        deliver gcm_verify(key2, payload, aad)
+    }
+    deliver false
+}
+
+open flow env_rotate(old_kid: Text, old_key: Text, new_kid: Text, new_key: Text, envelope: Text, aad: Text) -> Text {
+    flex pt = env_open_with_key(old_kid, old_key, envelope, aad)
+    if length(pt) == 0 { deliver "" }
+    deliver env_seal(new_kid, new_key, pt, aad)
+}

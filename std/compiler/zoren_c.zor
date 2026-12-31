@@ -5,7 +5,7 @@
 bring lexer
 bring parser
 bring typechecker
-bring codegen_aarch64
+bring arm64gen
 bring sys
 
 open flow zoren_c_compile_source(src: Text, cb: Int) -> Int {

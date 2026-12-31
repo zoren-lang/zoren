@@ -13,8 +13,8 @@
 
 bring sqlite
 bring crypto
-bring http_server
-bring qr_code
+bring server
+bring qr
 bring text
 
 flow main() -> Int {

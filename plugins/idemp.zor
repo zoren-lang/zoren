@@ -1,0 +1,63 @@
+// Zoren Persistent SQLite3 Idempotency Key Store (plugins/idemp.zor)
+// Durable WAL-backed API idempotency ledger with TTL expiration and payload-hash conflict detection.
+
+bring sqlite
+bring text
+
+open enum IdemStatus {
+    Miss = 0,
+    Replay = 1,
+    Conflict = 2
+}
+
+open flow idem_init(db: Int) -> Int {
+    deliver db_exec(db, "CREATE TABLE IF NOT EXISTS zoren_idempotency (idem_key TEXT PRIMARY KEY, request_hash TEXT NOT NULL, status_code INTEGER NOT NULL, response_json TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_zoren_idem_exp ON zoren_idempotency(expires_at);")
+}
+
+open flow idem_purge_expired(db: Int, now_ts: Int) -> Int {
+    flex sql = str_concat("DELETE FROM zoren_idempotency WHERE expires_at <= ", str_concat(int_to_str(now_ts), ";"))
+    deliver db_exec(db, sql)
+}
+
+open flow idem_save(db: Int, key: Text, request_hash: Text, status_code: Int, response_json: Text, now_ts: Int, ttl_sec: Int) -> Int {
+    if length(key) == 0 { deliver -1 }
+    flex ttl = ttl_sec
+    if ttl < 1 { ttl = 3600 }
+    flex expires_at = now_ts + ttl
+
+    // Evict expired row with the same key so legitimate retries after TTL succeed
+    db_exec_2(db, "DELETE FROM zoren_idempotency WHERE idem_key = ? AND expires_at <= CAST(? AS INTEGER)", key, int_to_str(now_ts))
+
+    flex sql = str_concat("INSERT INTO zoren_idempotency (idem_key, request_hash, status_code, response_json, expires_at, created_at) VALUES (?, ?, CAST(? AS INTEGER), ?, ", str_concat(int_to_str(expires_at), str_concat(", ", str_concat(int_to_str(now_ts), ")"))))
+    deliver db_exec_4(db, sql, key, request_hash, int_to_str(status_code), response_json)
+}
+
+open flow idem_get_hash(db: Int, key: Text, now_ts: Int) -> Text {
+    flex sql = str_concat("SELECT request_hash FROM zoren_idempotency WHERE idem_key = ? AND expires_at > ", int_to_str(now_ts))
+    deliver db_query_1_text(db, sql, key)
+}
+
+open flow idem_get_status(db: Int, key: Text, now_ts: Int) -> Int {
+    flex sql = str_concat("SELECT status_code FROM zoren_idempotency WHERE idem_key = ? AND expires_at > ", int_to_str(now_ts))
+    deliver db_query_1_int(db, sql, key)
+}
+
+open flow idem_get_response(db: Int, key: Text, now_ts: Int) -> Text {
+    flex sql = str_concat("SELECT response_json FROM zoren_idempotency WHERE idem_key = ? AND expires_at > ", int_to_str(now_ts))
+    deliver db_query_1_text(db, sql, key)
+}
+
+open flow idem_check_replay(db: Int, key: Text, request_hash: Text, now_ts: Int) -> Int {
+    flex stored_hash = idem_get_hash(db, key, now_ts)
+    if length(stored_hash) == 0 {
+        deliver IdemStatus::Miss
+    }
+    if constant_time_compare(stored_hash, request_hash) {
+        deliver IdemStatus::Replay
+    }
+    deliver IdemStatus::Conflict
+}
+
+open flow idem_delete(db: Int, key: Text) -> Int {
+    deliver db_exec_1(db, "DELETE FROM zoren_idempotency WHERE idem_key = ?", key)
+}

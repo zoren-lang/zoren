@@ -873,7 +873,7 @@ const examples = [
     lang: "ZOREN",
     cmd: "$ zoren run examples/sol_webhook_rbac.zor",
     timing: "Verified Exit 0 · Constant-Time HMAC-SHA256",
-    code: `bring webhook_verifier\nbring rbac_policy\n\nbind secret = "whsec_live_9918"\nbind body = "{\\"invoice\\":\\"inv_475\\",\\"paid\\":true}"\nbind sig = webhook_sign(secret, 1700000100, body)\nbind status = webhook_verify(secret, sig, body, 1700000125, 60)\n\nbind rbac = rbac_create()\nrbac_define_role(rbac, 1, RbacPerm::Read | RbacPerm::Write)\nrbac_assign_user_role(rbac, 7, 1)\nbind authorized = rbac_authorize_user(rbac, 7, RbacPerm::Write)\n\npost("Webhook verify={status}, authorized={authorized}")\nrbac_destroy(rbac)`,
+    code: `bring webhook\nbring rbac\n\nbind secret = "whsec_live_9918"\nbind body = "{\\"invoice\\":\\"inv_475\\",\\"paid\\":true}"\nbind sig = webhook_sign(secret, 1700000100, body)\nbind status = webhook_verify(secret, sig, body, 1700000125, 60)\n\nbind rbac = rbac_create()\nrbac_define_role(rbac, 1, RbacPerm::Read | RbacPerm::Write)\nrbac_assign_user_role(rbac, 7, 1)\nbind authorized = rbac_authorize_user(rbac, 7, RbacPerm::Write)\n\npost("Webhook verify={status}, authorized={authorized}")\nrbac_destroy(rbac)`,
     out: `Webhook verify=0, authorized=1`
   },
   {
@@ -881,7 +881,7 @@ const examples = [
     lang: "ZOREN",
     cmd: "$ zoren run api_router.zor",
     timing: "Built-In HTTP + Safe SQL · 1.4 ms",
-    code: `bring http_router\nbring sql_query_builder\n\nbind req = "GET /users/42 HTTP/1.1\\r\\nHost: zoren.dev\\r\\n\\r\\n"\nbind path = http_req_path(req)\nbind uid = http_route_param("/users/:id", path, "id")\n\nbind sql = sql_select("users", "id, name, role")\n    |> sql_where_eq("id", uid)\n    |> sql_limit(1)\n\npost(sql)\npost(http_build_response(HttpStatus::Ok, "application/json", "{\\"ok\\":true}"))`,
+    code: `bring router\nbring sqlq\n\nbind req = "GET /users/42 HTTP/1.1\\r\\nHost: zoren.dev\\r\\n\\r\\n"\nbind path = http_req_path(req)\nbind uid = http_route_param("/users/:id", path, "id")\n\nbind sql = sql_select("users", "id, name, role")\n    |> sql_where_eq("id", uid)\n    |> sql_limit(1)\n\npost(sql)\npost(http_build_response(HttpStatus::Ok, "application/json", "{\\"ok\\":true}"))`,
     out: `SELECT id, name, role FROM users WHERE id = '42' LIMIT 1\nHTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 11\n\n{"ok":true}`
   },
   {
@@ -931,21 +931,21 @@ const devSolutions = [
     file: "examples/sol_backend_security.zor",
     summary: "Quote-doubling SQL sanitization + table/column identifier guards paired with in-memory GCRA rate limiting.",
     cmd: "$ zoren run examples/sol_backend_security.zor",
-    code: `bring sql_query_builder\nbring rate_limiter_gcra\n\nbind uid = "42'; DROP TABLE users; --"\nbind query = sql_select("users", "id, email, role")\n    |> sql_where_eq("id", uid)\n    |> sql_limit(1)\n\nbind lim = gcra_new(100, 200)\nbind allowed = gcra_allow(lim, 1000)\n\npost("Safe SQL: {query}")\npost("GCRA Allowed: {allowed}")\ngcra_free(lim)`,
+    code: `bring sqlq\nbring gcra\n\nbind uid = "42'; DROP TABLE users; --"\nbind query = sql_select("users", "id, email, role")\n    |> sql_where_eq("id", uid)\n    |> sql_limit(1)\n\nbind lim = gcra_new(100, 200)\nbind allowed = gcra_allow(lim, 1000)\n\npost("Safe SQL: {query}")\npost("GCRA Allowed: {allowed}")\ngcra_free(lim)`,
     out: `Safe SQL: SELECT id, email, role FROM users WHERE id = '42'' DROP TABLE users ' LIMIT 1\nGCRA Allowed: 1`
   },
   {
     file: "examples/sol_webhook_rbac.zor",
     summary: "Built-in constant-time HMAC-SHA256 replay-window checks + bitmask RBAC permissions with zero third-party deps.",
     cmd: "$ zoren run examples/sol_webhook_rbac.zor",
-    code: `bring webhook_verifier\nbring rbac_policy\n\nbind secret = "whsec_live_9918"\nbind body = "{\\"invoice\\":\\"inv_475\\",\\"paid\\":true}"\nbind sig = webhook_sign(secret, 1700000100, body)\nbind status = webhook_verify(secret, sig, body, 1700000125, 60)\n\nbind rbac = rbac_create()\nrbac_define_role(rbac, 1, RbacPerm::Read | RbacPerm::Write)\nrbac_assign_user_role(rbac, 7, 1)\nbind authorized = rbac_authorize_user(rbac, 7, RbacPerm::Write)\n\npost("Webhook verify={status}, authorized={authorized}")\nrbac_destroy(rbac)`,
+    code: `bring webhook\nbring rbac\n\nbind secret = "whsec_live_9918"\nbind body = "{\\"invoice\\":\\"inv_475\\",\\"paid\\":true}"\nbind sig = webhook_sign(secret, 1700000100, body)\nbind status = webhook_verify(secret, sig, body, 1700000125, 60)\n\nbind rbac = rbac_create()\nrbac_define_role(rbac, 1, RbacPerm::Read | RbacPerm::Write)\nrbac_assign_user_role(rbac, 7, 1)\nbind authorized = rbac_authorize_user(rbac, 7, RbacPerm::Write)\n\npost("Webhook verify={status}, authorized={authorized}")\nrbac_destroy(rbac)`,
     out: `Webhook verify=0, authorized=1`
   },
   {
     file: "examples/sol_zero_dep_enclave.zor",
     summary: "Zero external package trees — HS256 JWT validation (rejecting alg:none & empty secrets) + HTTP response building built in.",
     cmd: "$ zoren run examples/sol_zero_dep_enclave.zor",
-    code: `bring jwt_auth\nbring http_router\n\nbind token = jwt_sign("dev_475", "admin", 3600, "enclave_key")\nbind valid = jwt_verify(token, "enclave_key")\nbind resp = http_build_response(HttpStatus::Ok, "application/json", "{\\"ok\\":true}")\n\npost("JWT Valid={valid}")\npost(resp)`,
+    code: `bring jwt_auth\nbring router\n\nbind token = jwt_sign("dev_475", "admin", 3600, "enclave_key")\nbind valid = jwt_verify(token, "enclave_key")\nbind resp = http_build_response(HttpStatus::Ok, "application/json", "{\\"ok\\":true}")\n\npost("JWT Valid={valid}")\npost(resp)`,
     out: `JWT Valid=1\nHTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 11\nConnection: close\n\n{"ok":true}`
   }
 ];

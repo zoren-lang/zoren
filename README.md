@@ -65,9 +65,9 @@ zoren                        # Launches interactive REPL
 
 Full systems & plugin example:
 ```zoren
-bring http_router
-bring sql_query_builder
-bring webhook_verifier
+bring router
+bring sqlq
+bring webhook
 
 flow main() -> Int {
     bind query = sql_select("users", "id, name")
@@ -108,7 +108,7 @@ Or check everything locally:
 ```bash
 zoren --help                 # Everyday commands
 zoren plugin list            # Browse all 101 plugins
-zoren plugin info http_router
+zoren plugin info router
 ```
 
 <details>
@@ -174,10 +174,10 @@ Hi 21
 
 Import any standard library or enterprise plugin in one line with `bring <name>`:
 
-- **Web, Auth & Security:** [`http_router`](plugins/http_router.zor), [`sql_query_builder`](plugins/sql_query_builder.zor), [`webhook_verifier`](plugins/webhook_verifier.zor), [`rbac_policy`](plugins/rbac_policy.zor), [`password_hash`](plugins/password_hash.zor), [`csrf_token`](plugins/csrf_token.zor), [`secret_envelope`](plugins/secret_envelope.zor), [`http_cors`](plugins/http_cors.zor), [`audit_logger`](plugins/audit_logger.zor), [`idempotency_store`](plugins/idempotency_store.zor), [`metrics_prometheus`](plugins/metrics_prometheus.zor), [`feature_flags`](plugins/feature_flags.zor), [`jwt_auth`](plugins/jwt_auth.zor), [`oauth2_client`](plugins/oauth2_client.zor), [`totp_authenticator`](plugins/totp_authenticator.zor), [`secret_vault`](plugins/secret_vault.zor)
-- **Distributed Systems:** [`raft_consensus`](plugins/raft_consensus.zor), [`paxos_multidecree`](plugins/paxos_multidecree.zor), [`gossip_cluster`](plugins/gossip_cluster.zor), [`distributed_lock`](plugins/distributed_lock.zor), [`saga_orchestrator`](plugins/saga_orchestrator.zor), [`actor_system`](plugins/actor_system.zor)
-- **AI & Search:** [`vector_hnsw`](plugins/vector_hnsw.zor), [`vector_db`](plugins/vector_db.zor), [`vector_quantize_kmeans`](plugins/vector_quantize_kmeans.zor), [`llm_inference`](plugins/llm_inference.zor), [`std/nn`](std/nn.zor), [`std/lora`](std/lora.zor)
-- **Data Structures & Formats:** [`std/toml_parser`](std/toml_parser.zor), [`plugins/yaml_config`](plugins/yaml_config.zor), [`std/json`](std/json.zor), [`std/rope`](std/rope.zor), [`std/b_plus_tree`](std/b_plus_tree.zor), [`plugins/zstandard_frame`](plugins/zstandard_frame.zor), [`plugins/lz4_framed`](plugins/lz4_framed.zor)
+- **Web, Auth & Security:** [`router`](plugins/router.zor), [`sqlq`](plugins/sqlq.zor), [`webhook`](plugins/webhook.zor), [`rbac`](plugins/rbac.zor), [`pwhash`](plugins/pwhash.zor), [`csrf`](plugins/csrf.zor), [`envelope`](plugins/envelope.zor), [`cors`](plugins/cors.zor), [`audit`](plugins/audit.zor), [`idemp`](plugins/idemp.zor), [`prom`](plugins/prom.zor), [`flags`](plugins/flags.zor), [`jwt_auth`](plugins/jwt_auth.zor), [`oauth`](plugins/oauth.zor), [`totp`](plugins/totp.zor), [`vault`](plugins/vault.zor)
+- **Distributed Systems:** [`raft`](plugins/raft.zor), [`mpaxos`](plugins/mpaxos.zor), [`gossip`](plugins/gossip.zor), [`dlock`](plugins/dlock.zor), [`saga`](plugins/saga.zor), [`actor_system`](plugins/actor_system.zor)
+- **AI & Search:** [`hnsw`](plugins/hnsw.zor), [`vector_db`](plugins/vector_db.zor), [`kmeans`](plugins/kmeans.zor), [`llm`](plugins/llm.zor), [`std/nn`](std/nn.zor), [`std/lora`](std/lora.zor)
+- **Data Structures & Formats:** [`std/toml_parser`](std/toml_parser.zor), [`plugins/yaml_config`](plugins/yaml_config.zor), [`std/json`](std/json.zor), [`std/rope`](std/rope.zor), [`std/b_plus_tree`](std/b_plus_tree.zor), [`plugins/zstandard_frame`](plugins/zstd.zor), [`plugins/lz4_framed`](plugins/lz4_framed.zor)
 - **Self-Hosted Compiler Core:** [`std/compiler/lexer.zor`](std/compiler/lexer.zor), [`std/compiler/parser.zor`](std/compiler/parser.zor), [`std/compiler/typechecker.zor`](std/compiler/typechecker.zor), [`std/compiler/codegen_aarch64.zor`](std/compiler/codegen_aarch64.zor)
 
 ---
