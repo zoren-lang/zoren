@@ -4,7 +4,7 @@
 bring sys
 bring text
 bring crypto
-bring lexer
+bring compiler.lexer
 
 // AST Node Kinds
 open flow ast_none() -> Int { deliver 0 }

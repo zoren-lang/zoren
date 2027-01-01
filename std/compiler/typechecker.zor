@@ -4,8 +4,8 @@
 bring sys
 bring text
 bring crypto
-bring lexer
-bring parser
+bring compiler.lexer
+bring compiler.parser
 
 // Diagnostic and Error Codes
 open flow tc_ok() -> Int { deliver 0 }

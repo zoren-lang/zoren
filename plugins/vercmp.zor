@@ -1,4 +1,4 @@
-// Zoren Semantic Versioning (SemVer) Parser & Comparator (plugins/semver.zor)
+// Zoren Semantic Versioning String Comparator (plugins/vercmp.zor)
 // Parses MAJOR.MINOR.PATCH strings, compares precedence, and checks ^caret compatibility.
 
 bring text

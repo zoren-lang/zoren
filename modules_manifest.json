@@ -1,6 +1,6 @@
 {
   "version": "4.7.5",
-  "updated_at": "2027-01-01T09:19:05Z",
+  "updated_at": "2027-01-01T10:34:15Z",
   "repository": "https://github.com/zoren-lang/zoren",
   "std": {
     "ai.zor": "20c906cdf4092904ca6a28bafc84fb5bf952dc835aa3a6dc0ccde73c792229b8",
@@ -40,7 +40,6 @@
     "json_stream.zor": "b53d6ef074167e1220685531045a9ec1e4ddeccd27a8143846373c63fd0c05e7",
     "kd_tree_2d.zor": "ecefcc48008f48314792da659a7aa7304067307ff5b67b5d4cb448b4ef1b5d43",
     "kdf.zor": "02d5af6928d404412b909fd8b416eec759fee65fd37fdf5fa76b7b1b870e2bf4",
-    "lexer.zor": "8a995478517b81677547810e947d905e7b7a52e4cb43a6b75b189e0c0bf52288",
     "lfu_cache.zor": "8b8d798365d3be91550c448d003582f81059deca77972095161a23c665340b53",
     "lora.zor": "beb9574ef6785b3759d870d1a9a8aac4136d046880f758b0b785834f9f0180e5",
     "math.zor": "1be547979a3aa1d2f3182399e5bf3e143e0f49e1b70522b1e219279e403ffa4d",
@@ -50,7 +49,6 @@
     "net.zor": "117068e13926346478e961ffe54e2be747e9243f6a0b7df54f0e6a7d636537d1",
     "nn.zor": "4f6e3ccd59a3b871353151c5ecc7d56f71dd8b0de0803331c7c62275111cecb6",
     "pairing_heap.zor": "418ccd7298b00f61df867e2345bb3e9d2dadbe81143de328d4a31203cc8edb9d",
-    "parser.zor": "9de9e821a829a85b2a6731fdc21e6ef066878b3f7bc69bfb29ad4b7d7c50b69d",
     "pattern.zor": "b957dfdeaa67cc3616e6bb991890703f558633ec015a17c2f93e06fbaec1088c",
     "python.zor": "ce8a1d3b2561de7c3e876a32ece15967a8dcef5983a05408dcff528d103ef8e1",
     "quadtree.zor": "9e66577fcda954ebe580892515ba653e84cbc1600c0297736a70b80cba0003be",
@@ -80,13 +78,11 @@
     "toml_parser.zor": "f82097d31ada0ec9d9bcbd80eb7a02d5dcb58c94bfa3bb820a57358daa7050aa",
     "treap.zor": "2937319f5c94a794c2de16ac09320d7ed96b20d3e30c406faefbaa6803fa12fa",
     "trie_set.zor": "4ada8b5f488f697746490c48a518259df0a151987eae2a71a2beb099a7dc4c32",
-    "typechecker.zor": "c39ff2211b90eca502e8f74c4554609ea91943527468ef3ba0beee574e29e978",
     "url.zor": "3b8c6848457c4e3838ed0ce236757656c0a88e6baef6ed29764e32a72c81f03b",
     "uuid.zor": "996530908e824e4ebaed9e3774d73ed8a537e658ecdd710d43af2e6d0e273191",
     "veb.zor": "5986a4ef344b9c16c92258547b5f275aa7de5348abb93cd6364c08a50fdf3c90",
     "wavelet.zor": "6989b0c52ea8daa2f976f79add9d438e22103c7ebadf8513cee671c4366890bd",
-    "web.zor": "6d8e95668a8bd7af5eec5ce559b2cc75b11c8f86fb36396784b9fe482518eb9e",
-    "zoren_c.zor": "6b93318b8f951ccaff30e5364dbd62045377473f9ff9260caf65348728ba8b1d"
+    "web.zor": "6d8e95668a8bd7af5eec5ce559b2cc75b11c8f86fb36396784b9fe482518eb9e"
   },
   "plugins": {
     "actor_system.zor": "7e48a9d4f3a15cfa2004dc00617c9e89941a0113c7ea3e0910c2e7602e04b7a8",
@@ -193,7 +189,6 @@
     "router.zor": "e5113f12a82d2b561c1afc623946db54913a6e2346dad2a0fe24c3c49999579c",
     "saga.zor": "0ca7d7cf0a9a6d79f3cf3c40e9a02047158e35f52407fe005113636bdd36b8d6",
     "sbloom.zor": "8ccc60041ce184c913d00ed2ede836c94c4194d8b5f77686fddf3c7ec06a2634",
-    "semver.zor": "b998d8663db97eef59e1f5c1dfc58de2911f827d7425b1194fca34e18c654543",
     "skiplist.zor": "4cfe9645838e4ef2d19b5b98a2d282de8a0f14299fbea6a90e24339f33bcadb4",
     "slugify.zor": "2ad8532d75e5b524ea363aa2a9c7f3b1d9bf19d7b78da2003944d05f653d68cf",
     "snappy.zor": "747399ab10237f981d0711144825f2a6582f159858cc91837b67228373373e46",
@@ -216,6 +211,7 @@
     "vclock.zor": "4c4e5c6794a21474399096b3350fad6439d7ffb6f12f9a866219e7f51936d56c",
     "vecsim.zor": "f321c5a3333861bea5149280700f016c6a6e56efcd028ac0094fda6a4f24c3c5",
     "vector_db.zor": "89dbfcc909853fdca685340b7e32a231e117f2d3ab3d6d6156c54f9d70aeb394",
+    "vercmp.zor": "d2f3fd7aab7ed91c422a932930b33972b8fbd85ac37c0336944591490ff725b8",
     "vring.zor": "a9ec005d7d58843a277d8090aeab62a19e384764763131438bd2c30a0ebb20f1",
     "wal_journal.zor": "4eca57f838f1f971fa463a788937a3f85d036e7c36efe619dccd3df5e78c3530",
     "webhook.zor": "00eb5bf0651a4a35110257b8f73ebf833d3d3077063f55e61e825403abaa7c79",

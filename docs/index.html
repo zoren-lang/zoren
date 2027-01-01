@@ -541,8 +541,8 @@
       <h1>Compiled systems speed with human-readable script flow.</h1>
       <p class="lead">
         Zoren compiles top-level scripts built with <code>flow</code>, <code>bind</code>/<code>flex</code>,
-        <code>post(...)</code>, and <code>|&gt;</code> dataflows straight to native AArch64 binaries or WebAssembly —
-        shipping with 218 audited built-in modules (<code>84 std</code> + <code>134 plugins</code>) and zero external package sprawl.
+        <code>post(...)</code>, and chained <code>x.double().add(4)</code> dataflows straight to native AArch64 binaries or WebAssembly —
+        shipping with 219 unique built-in modules (<code>80 std</code> + <code>5 compiler</code> + <code>134 plugins</code>) and zero collisions.
       </p>
 
       <div class="install-wrap">
@@ -561,15 +561,15 @@
 
       <div class="hero-actions">
         <a class="btn btn-amber" href="https://github.com/zoren-lang/zoren/releases/tag/v4.7.5">Download v4.7.5</a>
-        <a class="btn" href="#plugins">Browse 218 Modules</a>
+        <a class="btn" href="#plugins">Browse 219 Modules</a>
         <a class="btn" href="https://github.com/zoren-lang/zoren/blob/master/README.md">README</a>
       </div>
 
       <div class="meta-strip">
-        <span>Tests: <strong><span class="count-up" data-to="311">311</span>/311</strong></span>
+        <span>Tests: <strong><span class="count-up" data-to="312">312</span>/312</strong></span>
         <span>Cold Build: <strong><span class="count-up" data-to="294">294</span> ms</strong></span>
         <span>Warm Cache: <strong><span class="count-up" data-to="23">23</span> ms</strong></span>
-        <span>Modules: <strong><span class="count-up" data-to="218">218</span></strong></span>
+        <span>Modules: <strong><span class="count-up" data-to="219">219</span></strong></span>
       </div>
     </div>
 
@@ -613,8 +613,8 @@
     </div>
     <div class="pillar">
       <div class="pillar-kicker">03 · Ergonomics</div>
-      <h3>218 Modules via Locked <code>zrn</code></h3>
-      <p>84 stdlib + 134 single-name plugins — router, SQL builder, money, email, CIDR/IPv6, HTML, cookie, Raft, HNSW, ZCF v1.0. No third-party repo sprawl.</p>
+      <h3>219 Unique Modules via Locked <code>zrn</code></h3>
+      <p>80 stdlib + 5 compiler + 134 plugins (zero name collisions) — router, SQL builder, money, email, CIDR/IPv6, HTML, cookie, Raft, HNSW, ZCF v1.0.</p>
       <div class="pillar-stat"><code>zrn i &lt;pkg&gt;</code> · official repo · SHA-256</div>
     </div>
   </div>
@@ -663,7 +663,7 @@
   <section id="grammar" class="reveal">
     <details class="ref-drawer" id="grammar-drawer">
       <summary>
-        <span>Syntax &amp; Compiler Reference <span style="color:var(--dim); font-weight:400; font-size:0.84rem; margin-left:0.4rem;">flow · bind/flex · post · |&gt; · adaptive optimizer</span></span>
+        <span>Syntax &amp; Compiler Reference <span style="color:var(--dim); font-weight:400; font-size:0.84rem; margin-left:0.4rem;">flow · bind/flex · post · x.double().add(4)</span></span>
         <span class="drawer-hint">expand <span class="chev">▸</span></span>
       </summary>
       <div class="table-wrap">
@@ -687,9 +687,9 @@
             <td>Explicit immutable bindings vs. mutable local state with static type inference.</td>
           </tr>
           <tr>
-            <td><strong>Dataflows</strong></td>
-            <td><code>x |&gt; double() |&gt; add(4)</code></td>
-            <td>Left-to-right AST pipeline desugaring with optional function return propagation.</td>
+            <td><strong>Dataflows (UFCS)</strong></td>
+            <td><code>x.double().add(4)</code></td>
+            <td>Natural chained dot-flow syntax (works on variables, strings, plugins, and <code>(expr)</code>); legacy <code>|&gt;</code> remains supported.</td>
           </tr>
           <tr>
             <td><strong>Flows &amp; Models</strong></td>
@@ -784,7 +784,7 @@
         <h2 class="sec-title">Built-In Module &amp; Official Plugin Browser</h2>
         <p class="sec-sub">Click any card to inspect exported signatures. Install updates anytime from the locked official repo with <code>zrn i &lt;name&gt;</code> (SHA-256 verified).</p>
       </div>
-      <span class="sec-label">134 plugins + 84 stdlib = 218</span>
+      <span class="sec-label">134 plugins + 80 std + 5 compiler = 219</span>
     </div>
 
     <div class="mod-controls">
@@ -986,7 +986,7 @@
       </div>
       <div class="footer-col">
         <h4>Ecosystem</h4>
-        <a href="#plugins">Modules (218)</a>
+        <a href="#plugins">Modules (219)</a>
         <a href="https://github.com/zoren-lang/zoren/blob/master/plugins">Plugins (134)</a>
         <a href="https://github.com/zoren-lang/zoren/blob/master/README.md">README</a>
         <a href="https://github.com/zoren-lang/zoren/blob/master/docs/PYTHON_TO_ZOREN_GUIDE.md">Python Guide</a>
@@ -1088,7 +1088,7 @@ flow boost(v: Int) -> Int {
     deliver v * 2
 }
 
-bind score = 21 |> boost()
+bind score = (21).boost()
 bind tier = Tier::Pro
 post("Hello Zoren! score = {score}, tier = {tier}")`;
 
@@ -1101,7 +1101,7 @@ const heroViews = {
   ssa: {
     cmd: "$ zoren build -O3 --dump-opt quickstart.zor",
     status: "ssa + strength-reduction + inline",
-    out: "[optimize] boost(21) inlined -> 21 << 1 -> constant 42\n[security] -mbranch-protection=standard, PIE, Full RELRO\n[output]   ./quickstart (aarch64 ELF)"
+    out: "[optimize] (21).boost() inlined -> 21 << 1 -> constant 42\n[security] -mbranch-protection=standard, PIE, Full RELRO\n[output]   ./quickstart (aarch64 ELF)"
   },
   wasm: {
     cmd: "$ zoren web quickstart.zor",

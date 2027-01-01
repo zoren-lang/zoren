@@ -2,9 +2,9 @@
 // Autonomous compiler engine written in 100% native Zoren.
 // Implements full lexical analysis, AST parsing, static typechecking, and AArch64 code generation.
 
-bring lexer
-bring parser
-bring typechecker
+bring compiler.lexer
+bring compiler.parser
+bring compiler.typechecker
 bring arm64gen
 bring sys
 

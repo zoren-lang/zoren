@@ -2,14 +2,14 @@
 
 # ⚡ Zoren Programming Language
 
-### *Pythonic Simplicity. Bare-Metal AArch64 Speed. Zero-GC Chamber Safety. 218 Built-In Modules.*
+### *Pythonic Simplicity. Bare-Metal AArch64 Speed. Zero-GC Chamber Safety. 219 Unique Modules.*
 
 [![CI](https://github.com/zoren-lang/zoren/actions/workflows/ci.yml/badge.svg)](https://github.com/zoren-lang/zoren/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-4.7.5-00e5c3.svg)](https://github.com/zoren-lang/zoren/releases)
 [![Arch](https://img.shields.io/badge/targets-x86__64%20%7C%20ARM64%20%7C%20RISC--V%20%7C%20ARMv7%20%7C%20Wasm32-green.svg)](https://github.com/zoren-lang/zoren)
 [![OS](https://img.shields.io/badge/os-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20FreeBSD-blue.svg)](https://github.com/zoren-lang/zoren)
-[![Tests](https://img.shields.io/badge/tests-311%2F311%20passed-brightgreen.svg)](https://github.com/zoren-lang/zoren)
-[![Modules](https://img.shields.io/badge/modules-84%20std%20%2B%20134%20plugins-purple.svg)](plugins)
+[![Tests](https://img.shields.io/badge/tests-312%2F312%20passed-brightgreen.svg)](https://github.com/zoren-lang/zoren)
+[![Modules](https://img.shields.io/badge/modules-80%20std%20%2B%205%20compiler%20%2B%20134%20plugins-purple.svg)](plugins)
 [![Python SDK](https://img.shields.io/badge/python%20sdk-pyzoren%20v1.0-3776AB.svg?logo=python&logoColor=white)](pyzoren)
 [![VS Code](https://img.shields.io/badge/vscode-v1.3.0-007ACC.svg?logo=visualstudiocode&logoColor=white)](dist/zoren-lang-1.3.0.vsix)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE.md)
@@ -30,9 +30,9 @@
 Normally you pick one: **Python** for readability or **Rust/C++** for native speed.  
 **Zoren gives you both in one ~61 KB binary toolchain:**
 
-1. **Zero Boilerplate:** Write 2-line scripts (`bind name = "Zoren"` + `post("Hi {name}!")`), functional pipelines (`|>`), `enum`s, and bitwise ops without ceremony.
+1. **Zero Boilerplate:** Write 2-line scripts (`bind name = "Zoren"` + `post("Hi {name}!")`), natural chained dot dataflows (`x.double().add(4)`), `enum`s, and bitwise ops without ceremony.
 2. **Native Speed & Fast Compiles:** Compiles directly to **AArch64 machine code** and **WebAssembly (`wasm32`)** with dead-flow pruning, precompiled runtime objects, direct `llvm-mc` + `ld.lld` linking, and a content-addressed incremental build cache (**294 ms–1.36 s cold**, **23–31 ms warm**).
-3. **218 Batteries-Included Modules:** `84` stdlib + `134` single-name plugins — HTTP router, SQL builder, email/IBAN/Luhn/money, IPv4/IPv6 CIDR SSRF guards, MIME sniffing, cookies, HTML escaping, logfmt, path traversal jail, INI/ZCF/YAML/TOML, Raft/Paxos, HNSW vector search, JWT/TOTP/Argon2id — imported in one line via `bring <name>`.
+3. **219 Unique Modules (0 Collisions):** `80` stdlib + `5` compiler + `134` single-name plugins — HTTP router, SQL builder, email/IBAN/Luhn/money, IPv4/IPv6 CIDR SSRF guards, MIME sniffing, cookies, HTML escaping, logfmt, path traversal jail, INI/ZCF/YAML/TOML, Raft/Paxos, HNSW vector search, JWT/TOTP/Argon2id — imported in one line via `bring <name>`.
 4. **Hardened by Default:** PIE/ASLR, Full RELRO, `BIND_NOW`, NX stack, stack canaries (SSP), ARM64 PAC/BTI, OpenSSL 3.5 Argon2id + AES-256-GCM, generational safe buffer handles, and Ed25519-signed releases with CycloneDX 1.5 SBOM.
 5. **Instant Tooling:** Interactive REPL, `-e` one-liner eval, `zoren plugin` with auto-update checks, `zoren verify --security`, AST linter (`zoren check`), doc generator (`zoren doc`), and LSP for **VS Code, Neovim, Zed, Helix, Vim, Sublime**.
 
@@ -51,7 +51,7 @@ flow double(x: Int) -> Int {
 }
 
 bind user = "Alex"
-bind score = 21 |> double()
+bind score = (21).double()
 post("Hello {user}! score={score}, role={Role::Admin}")
 ```
 
@@ -73,12 +73,12 @@ bring logfmt
 
 flow main() -> Int {
     bind query = sql_select("users", "id, name")
-        |> sql_where_eq("status", "active")
-        |> sql_limit(25)
+        .sql_where_eq("status", "active")
+        .sql_limit(25)
 
-    bind total = money_with_tax_bps(10000, 1800)
-    bind line = logfmt_line("INFO", "billing", money_format(total, "INR"))
-        |> logfmt_append("user", email_mask("Alice@Example.com"))
+    bind total = (10000).money_with_tax_bps(1800)
+    bind line = logfmt_line("INFO", "billing", total.money_format("INR"))
+        .logfmt_append("user", "Alice@Example.com".email_mask())
 
     post(query)
     post(line)
@@ -190,12 +190,12 @@ Measured head-to-head on **Zoren `4.7.5` (`--fast`)** vs **`clang++ 21.1.8 -O3`*
 
 ---
 
-## 🧩 218 Built-In Modules (`84 std` + `134 plugins`)
+## 🧩 219 Unique Modules (`80 std` + `5 compiler` + `134 plugins`)
 
 Every plugin uses a **single clean short name** — import with `bring <name>`:
 
 - **Web, HTTP & Security:** [`router`](plugins/router.zor), [`sqlq`](plugins/sqlq.zor), [`webhook`](plugins/webhook.zor), [`rbac`](plugins/rbac.zor), [`pwhash`](plugins/pwhash.zor), [`csrf`](plugins/csrf.zor), [`envelope`](plugins/envelope.zor), [`cors`](plugins/cors.zor), [`audit`](plugins/audit.zor), [`idemp`](plugins/idemp.zor), [`cookie`](plugins/cookie.zor), [`html`](plugins/html.zor), [`url_parser`](plugins/url_parser.zor), [`cidr`](plugins/cidr.zor), [`cidr6`](plugins/cidr6.zor), [`pathsec`](plugins/pathsec.zor), [`mime`](plugins/mime.zor), [`ua`](plugins/ua.zor), [`jwt`](plugins/jwt.zor), [`oauth`](plugins/oauth.zor), [`totp`](plugins/totp.zor), [`vault`](plugins/vault.zor)
-- **Payments, Validation & Daily Utils:** [`money`](plugins/money.zor), [`luhn`](plugins/luhn.zor), [`iban`](plugins/iban.zor), [`email`](plugins/email.zor), [`uuidx`](plugins/uuidx.zor), [`logfmt`](plugins/logfmt.zor), [`glob`](plugins/glob.zor), [`color`](plugins/color.zor), [`slugify`](plugins/slugify.zor), [`semver`](plugins/semver.zor), [`cron_parser`](plugins/cron_parser.zor), [`csv_parser`](plugins/csv_parser.zor), [`env_loader`](plugins/env_loader.zor), [`base58_codec`](plugins/base58_codec.zor), [`qr`](plugins/qr.zor), [`prom`](plugins/prom.zor), [`flags`](plugins/flags.zor)
+- **Payments, Validation & Daily Utils:** [`money`](plugins/money.zor), [`luhn`](plugins/luhn.zor), [`iban`](plugins/iban.zor), [`email`](plugins/email.zor), [`uuidx`](plugins/uuidx.zor), [`logfmt`](plugins/logfmt.zor), [`glob`](plugins/glob.zor), [`color`](plugins/color.zor), [`slugify`](plugins/slugify.zor), [`vercmp`](plugins/vercmp.zor), [`std/semver`](std/semver.zor), [`cron_parser`](plugins/cron_parser.zor), [`csv_parser`](plugins/csv_parser.zor), [`env_loader`](plugins/env_loader.zor), [`base58_codec`](plugins/base58_codec.zor), [`qr`](plugins/qr.zor), [`prom`](plugins/prom.zor), [`flags`](plugins/flags.zor)
 - **Config Formats:** [`zcf`](plugins/zcf.zor) (universal **ZCF v1.0** format), [`ini`](plugins/ini.zor), [`yaml_config`](plugins/yaml_config.zor), [`std/toml_parser`](std/toml_parser.zor), [`std/json`](std/json.zor)
 - **Distributed Systems:** [`raft`](plugins/raft.zor), [`mpaxos`](plugins/mpaxos.zor), [`gossip`](plugins/gossip.zor), [`dlock`](plugins/dlock.zor), [`saga`](plugins/saga.zor), [`tpc`](plugins/tpc.zor), [`actor_system`](plugins/actor_system.zor), [`breaker`](plugins/breaker.zor), [`retry`](plugins/retry.zor)
 - **AI, Compression & Storage:** [`hnsw`](plugins/hnsw.zor), [`vector_db`](plugins/vector_db.zor), [`kmeans`](plugins/kmeans.zor), [`llm`](plugins/llm.zor), [`zstd`](plugins/zstd.zor), [`snappy`](plugins/snappy.zor), [`lz4_framed`](plugins/lz4_framed.zor), [`bptree_db`](plugins/bptree_db.zor), [`std/sqlite`](std/sqlite.zor), [`std/nn`](std/nn.zor)
