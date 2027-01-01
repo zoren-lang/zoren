@@ -398,10 +398,11 @@ Real bare-metal benchmark measurements comparing **Python 3.14** vs **Zoren (Nat
 
 | Task | Python 3.14 | Zoren (Native) | Speedup with Zoren |
 | :--- | :---: | :---: | :---: |
-| **Collatz Branching Loop (1,000,000)** | 29,804.18 ms | **426.99 ms** | 🚀 **69.8x faster** |
-| **Recursive Fibonacci (fib 38)** | 16,046.95 ms | **385.61 ms** | 🚀 **41.6x faster** |
-| **Neural Vector Math (1,000,000)** | 5,184.46 ms | **143.67 ms** | 🚀 **36.1x faster** |
-| **Monte Carlo Pi (10,000,000)** | 12,209.88 ms | **415.55 ms** | 🚀 **29.4x faster** |
+| **Collatz Branching Loop (1,000,000)** | 22,838.57 ms | **219 ms** | 🚀 **104x faster** |
+| **Recursive Fibonacci (fib 38)** | 12,569.06 ms | **300 ms** | 🚀 **41.9x faster** |
+| **Complex Vector Math (1,000,000)** | 4,960.89 ms | **47 ms** | 🚀 **105x faster** |
+| **Monte Carlo Pi (10,000,000)** | 11,632.34 ms | **174 ms** | 🚀 **66.9x faster** |
+| **Prime Count (≤ 250,000)** | 690.34 ms | **19 ms** | 🚀 **36.3x faster** |
 | **Memory Footprint** | ~35 MB (CPython VM) | **< 1.5 MB** | 📦 **23x less memory** |
 | **Runtime Dependencies** | Python Interpreter | **None (Standalone ELF)** | 🛡️ **Zero dependencies** |
 

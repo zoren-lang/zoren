@@ -1162,39 +1162,39 @@ function renderPlugins() {
 
 const benchData = {
   fib: [
-    { name: "Zoren Native (-O3)", ms: 385.61, note: "41.6x faster than Python", color: "#f59e0b" },
-    { name: "Rust (-O3)", ms: 406.82, note: "1.05x slower", color: "#38bdf8" },
-    { name: "C++ Clang (-O3)", ms: 507.86, note: "1.32x slower", color: "#6366f1" },
-    { name: "Node.js (V8)", ms: 2288.48, note: "5.9x slower", color: "#64748b" },
-    { name: "Python 3.14", ms: 16046.95, note: "baseline", color: "#334155" }
+    { name: "Rust (-O3)", ms: 266.21, note: "fastest", color: "#38bdf8" },
+    { name: "Zoren Native (4.7.5)", ms: 300.00, note: "41.9x faster than Python", color: "#f59e0b" },
+    { name: "C++ Clang (-O3)", ms: 338.20, note: "1.13x vs Zoren", color: "#6366f1" },
+    { name: "Node.js (V8)", ms: 1263.69, note: "4.2x vs Zoren", color: "#64748b" },
+    { name: "Python 3.14", ms: 12569.06, note: "baseline", color: "#334155" }
   ],
   collatz: [
-    { name: "Zoren Native (-O3)", ms: 426.99, note: "69.8x faster than Python", color: "#f59e0b" },
-    { name: "Rust (-O3)", ms: 445.81, note: "1.04x slower", color: "#38bdf8" },
-    { name: "C++ Clang (-O3)", ms: 501.43, note: "1.17x slower", color: "#6366f1" },
-    { name: "Node.js (V8)", ms: 3677.20, note: "8.6x slower", color: "#64748b" },
-    { name: "Python 3.14", ms: 29804.18, note: "baseline", color: "#334155" }
+    { name: "Zoren Native (4.7.5)", ms: 219.00, note: "104x faster than Python", color: "#f59e0b" },
+    { name: "Rust (-O3)", ms: 282.17, note: "1.29x vs Zoren", color: "#38bdf8" },
+    { name: "C++ Clang (-O3)", ms: 286.67, note: "1.31x vs Zoren", color: "#6366f1" },
+    { name: "Node.js (V8)", ms: 2435.66, note: "11.1x vs Zoren", color: "#64748b" },
+    { name: "Python 3.14", ms: 22838.57, note: "baseline", color: "#334155" }
   ],
   mc: [
-    { name: "Zoren Native (-O3)", ms: 415.55, note: "29.4x faster than Python", color: "#f59e0b" },
-    { name: "Rust (-O3)", ms: 418.46, note: "parity", color: "#38bdf8" },
-    { name: "C++ Clang (-O3)", ms: 466.41, note: "1.12x slower", color: "#6366f1" },
-    { name: "Node.js (V8)", ms: 2193.38, note: "5.3x slower", color: "#64748b" },
-    { name: "Python 3.14", ms: 12209.88, note: "baseline", color: "#334155" }
+    { name: "Zoren Native (4.7.5)", ms: 174.00, note: "66.9x faster than Python", color: "#f59e0b" },
+    { name: "Rust (-O3)", ms: 220.00, note: "1.26x vs Zoren", color: "#38bdf8" },
+    { name: "C++ Clang (-O3)", ms: 220.00, note: "1.26x vs Zoren", color: "#6366f1" },
+    { name: "Node.js (V8)", ms: 801.73, note: "4.6x vs Zoren", color: "#64748b" },
+    { name: "Python 3.14", ms: 11632.34, note: "baseline", color: "#334155" }
   ],
   vec: [
-    { name: "Rust (-O3)", ms: 136.42, note: "fastest", color: "#38bdf8" },
-    { name: "Zoren Native (-O3)", ms: 143.67, note: "36.1x faster than Python", color: "#f59e0b" },
-    { name: "C++ Clang (-O3)", ms: 161.17, note: "1.12x vs Zoren", color: "#6366f1" },
-    { name: "Node.js (V8)", ms: 783.63, note: "5.4x slower", color: "#64748b" },
-    { name: "Python 3.14", ms: 5184.46, note: "baseline", color: "#334155" }
+    { name: "Zoren Native (4.7.5)", ms: 47.00, note: "105x faster than Python (hw fsqrt)", color: "#f59e0b" },
+    { name: "Rust (-O3)", ms: 73.72, note: "1.57x vs Zoren", color: "#38bdf8" },
+    { name: "C++ Clang (-O3)", ms: 76.87, note: "1.64x vs Zoren", color: "#6366f1" },
+    { name: "Node.js (V8)", ms: 333.14, note: "7.1x vs Zoren", color: "#64748b" },
+    { name: "Python 3.14", ms: 4960.89, note: "baseline", color: "#334155" }
   ],
   prime: [
-    { name: "C++ Clang (-O3)", ms: 93.57, note: "fastest", color: "#6366f1" },
-    { name: "Rust (-O3)", ms: 135.23, note: "fast", color: "#38bdf8" },
-    { name: "Zoren Native (-O3)", ms: 165.08, note: "5.5x faster than Python", color: "#f59e0b" },
-    { name: "Python 3.14", ms: 879.22, note: "5.3x slower", color: "#475569" },
-    { name: "Node.js (V8)", ms: 911.71, note: "5.5x slower", color: "#334155" }
+    { name: "Zoren Native (4.7.5)", ms: 19.00, note: "tied #1 (36.3x faster than Python)", color: "#f59e0b" },
+    { name: "Rust (-O3)", ms: 19.00, note: "tied #1", color: "#38bdf8" },
+    { name: "C++ Clang (-O3)", ms: 19.00, note: "tied #1", color: "#6366f1" },
+    { name: "Node.js (V8)", ms: 116.22, note: "6.1x vs Zoren", color: "#64748b" },
+    { name: "Python 3.14", ms: 690.34, note: "baseline", color: "#334155" }
   ]
 };
 function selectBench(key, btn) {
