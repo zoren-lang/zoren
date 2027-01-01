@@ -127,8 +127,8 @@ zoren verify ./app --security            # Audit ELF PIE/RELRO/BIND_NOW/NX/strip
 | `zoren new <name>` | `init` | Create new Zoren workspace |
 | `zoren check [path]` | `c` | Run static linter & typechecker |
 | `zoren fmt <file.zor>` | — | Format source file |
-| `zoren repo <cmd>` | — | Manage plugin repos (`list`, `add`, `remove`, `update`) like `apt` |
-| `zoren pkg <cmd>` | `pack` | `update`, `search`, `install`, `remove`, `list` (HTTPS + SHA-256) |
+| `zrn i <pkg_name>` | `install` | Install plugin from official GitHub repo (SHA-256 verified) |
+| `zrn search / ls / rm <pkg>` | — | Search, list, or remove official plugins |
 | `zoren plugin <cmd>` | `p` | `list`, `info`, `search`, `new`, `verify`, `update` |
 | `zoren web <file.zor>` | — | Compile to WebAssembly (`.wasm`) + HTML runner |
 | `zoren doc [path]` | — | Generate Markdown + HTML API docs |

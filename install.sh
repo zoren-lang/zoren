@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-REPO="${ZOREN_REPO:-juniorsir/zoren}"
+REPO="${ZOREN_REPO:-zoren-lang/zoren}"
 VERSION="${ZOREN_VERSION:-v4.7.5}"
 
 echo "=========================================================="
@@ -103,6 +103,7 @@ run_priv() {
 run_priv mkdir -p "${BIN_DIR}" "${SHARE_DIR}/std" "${SHARE_DIR}/plugins"
 run_priv cp "${PKG_ROOT}/bin/zoren" "${BIN_DIR}/zoren"
 run_priv chmod +x "${BIN_DIR}/zoren"
+run_priv ln -sf zoren "${BIN_DIR}/zrn"
 
 if [ -d "${PKG_ROOT}/std" ]; then
     run_priv cp -r "${PKG_ROOT}/std/." "${SHARE_DIR}/std/"
