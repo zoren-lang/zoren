@@ -407,9 +407,104 @@
     .dev-meta { gap: 0.45rem 0.9rem; }
     footer { flex-direction: column; align-items: center; text-align: center; }
   }
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--amber), #fbbf24);
+    z-index: 100; transition: width 0.08s linear; pointer-events: none;
+  }
+  .ambient-glow {
+    position: fixed; top: -180px; left: 50%; width: 920px; height: 420px;
+    transform: translateX(-50%); pointer-events: none; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.11), transparent 68%);
+    animation: glowBreath 10s ease-in-out infinite;
+  }
+  @keyframes glowBreath {
+    0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(1); }
+    50%      { opacity: 1; transform: translateX(-50%) scale(1.06); }
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  }
+  @keyframes softSwap {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-stagger > * {
+    opacity: 0; animation: riseIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .hero-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+  .hero-stagger > *:nth-child(2) { animation-delay: 0.11s; }
+  .hero-stagger > *:nth-child(3) { animation-delay: 0.18s; }
+  .hero-stagger > *:nth-child(4) { animation-delay: 0.25s; }
+  .hero-stagger > *:nth-child(5) { animation-delay: 0.32s; }
+  .hero-stagger > *:nth-child(6) { animation-delay: 0.38s; }
+  .hero .code-win {
+    opacity: 0; animation: riseIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+  }
+  .target-dot {
+    animation: pulseDot 2.4s ease-in-out infinite;
+  }
+  .reveal {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .swap-in { animation: softSwap 0.26s ease; }
+  .pillar {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+  .pillar:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+  .mod-card {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
+  }
+  .mod-card:hover { transform: translateY(-2px); }
+  .bar-fill {
+    height: 100%; border-radius: 4px; width: 0%;
+    transition: width 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Collapsible Clean Reference Drawers */
+  details.ref-drawer {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; transition: border-color 0.18s ease;
+  }
+  details.ref-drawer:hover { border-color: var(--border-strong); }
+  details.ref-drawer summary {
+    list-style: none; cursor: pointer; padding: 0.95rem 1.2rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    font-weight: 650; font-size: 0.92rem; color: var(--text); user-select: none;
+  }
+  details.ref-drawer summary::-webkit-details-marker { display: none; }
+  details.ref-drawer summary .drawer-hint {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--amber);
+    display: inline-flex; align-items: center; gap: 0.45rem;
+  }
+  details.ref-drawer summary .chev {
+    display: inline-block; transition: transform 0.2s ease;
+  }
+  details.ref-drawer[open] summary .chev { transform: rotate(90deg); }
+  details.ref-drawer[open] summary { border-bottom: 1px solid var(--border); }
+  .mod-more-wrap { display: flex; justify-content: center; margin-top: 1.15rem; }
+  section { margin: 5rem 0; }
+  .hero { padding: 4rem 0 2.6rem; }
+  @media (max-width: 600px) {
+    section { margin: 3.1rem 0; }
+    .hero { padding: 2rem 0 1.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-glow, .target-dot, .hero-stagger > *, .hero .code-win, .swap-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .bar-fill { transition: none !important; }
+  }
 </style>
 </head>
 <body>
+<div class="scroll-progress" id="scroll-progress"></div>
+<div class="ambient-glow" aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="wrap topbar-inner">
@@ -441,7 +536,7 @@
 <div class="wrap">
   <!-- Engineering Hero -->
   <section class="hero" style="margin-top:0">
-    <div>
+    <div class="hero-stagger">
       <div class="spec-line">zoren 4.7.5 · linux · macos · windows · android · risc-v · wasm32</div>
       <h1>Compiled systems speed with human-readable script flow.</h1>
       <p class="lead">
@@ -471,11 +566,10 @@
       </div>
 
       <div class="meta-strip">
-        <span>Tests: <strong>311 / 311</strong></span>
-        <span>Cold Build: <strong>294 ms</strong></span>
-        <span>Warm Cache: <strong>23 ms</strong></span>
-        <span>Modules: <strong>218 (134 plugins)</strong></span>
-        <span>Hardening: <strong>PAC/BTI + SSP + RELRO + Ed25519</strong></span>
+        <span>Tests: <strong><span class="count-up" data-to="311">311</span>/311</strong></span>
+        <span>Cold Build: <strong><span class="count-up" data-to="294">294</span> ms</strong></span>
+        <span>Warm Cache: <strong><span class="count-up" data-to="23">23</span> ms</strong></span>
+        <span>Modules: <strong><span class="count-up" data-to="218">218</span></strong></span>
       </div>
     </div>
 
@@ -504,7 +598,7 @@
   </section>
 
   <!-- Three Pillars (Rust / Zig / Bun inspired) -->
-  <div class="pillars" aria-label="Core language pillars">
+  <div class="pillars reveal" aria-label="Core language pillars">
     <div class="pillar">
       <div class="pillar-kicker">01 · Performance</div>
       <h3>Native AArch64 Speed &amp; Instant Builds</h3>
@@ -526,7 +620,7 @@
   </div>
 
   <!-- Interactive Playground -->
-  <section id="playground">
+  <section id="playground" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">Language Studio</h2>
@@ -565,17 +659,14 @@
     </div>
   </section>
 
-  <!-- Grammar & Compiler Specs -->
-  <section id="grammar">
-    <div class="sec-head">
-      <div>
-        <h2 class="sec-title">Syntax &amp; Compiler Architecture</h2>
-        <p class="sec-sub">Core primitives without header boilerplate, legacy semicolon noise, or runtime dependencies.</p>
-      </div>
-      <span class="sec-label">self-hosted core: std/compiler/</span>
-    </div>
-
-    <div class="panel table-wrap">
+  <!-- Grammar & Compiler Specs (calm collapsible reference) -->
+  <section id="grammar" class="reveal">
+    <details class="ref-drawer" id="grammar-drawer">
+      <summary>
+        <span>Syntax &amp; Compiler Reference <span style="color:var(--dim); font-weight:400; font-size:0.84rem; margin-left:0.4rem;">flow · bind/flex · post · |&gt; · adaptive optimizer</span></span>
+        <span class="drawer-hint">expand <span class="chev">▸</span></span>
+      </summary>
+      <div class="table-wrap">
       <table class="spec">
         <thead>
           <tr>
@@ -613,12 +704,12 @@
           <tr>
             <td><strong>Security</strong></td>
             <td>Binary &amp; Stdlib Hardening</td>
-            <td>ARM64 PAC/BTI, Stack Canaries (SSP), Full RELRO/PIE, 512-slot string ring, quote-doubling SQL builder, HS256 JWT allowlist.</td>
+            <td>ARM64 PAC/BTI, Stack Canaries (SSP), Full RELRO/PIE, chained dynamic string arena, quote-doubling SQL builder, HS256 JWT allowlist.</td>
           </tr>
           <tr>
             <td><strong>Full-Stack Runtime</strong></td>
-            <td><code>sqlite</code> · <code>crypto</code> · <code>net</code> · <code>http_server</code> · <code>qr_code</code></td>
-            <td>Native <code>libsqlite3</code> ACID/WAL DB (<code>UNIQUE</code>, FK, JSON rows), FIPS AES-256-GCM, concurrent <code>pthread</code> HTTP/1.1 + SSE server, <code>libcurl</code> HTTPS client &amp; signed webhooks, and ISO/IEC 18004 QR Code SVG/ASCII generator.</td>
+            <td><code>sqlite</code> · <code>crypto</code> · <code>net</code> · <code>server</code> · <code>qr</code></td>
+            <td>Native <code>libsqlite3</code> ACID/WAL DB (<code>UNIQUE</code>, FK, JSON rows), OpenSSL 3.5 AES-256-GCM + Argon2id, concurrent <code>pthread</code> HTTP/1.1 + SSE server, <code>libcurl</code> HTTPS client &amp; signed webhooks, and QR SVG/ASCII generator.</td>
           </tr>
           <tr>
             <td><strong>Targets &amp; Intrinsics</strong></td>
@@ -627,11 +718,12 @@
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- Community Issues -> Verified Solutions -->
-  <section id="solutions">
+  <section id="solutions" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">Verified Fixes for Real Ecosystem Pain Points</h2>
@@ -686,7 +778,7 @@
   </section>
 
   <!-- Expandable Module Explorer -->
-  <section id="plugins">
+  <section id="plugins" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">Built-In Module &amp; Official Plugin Browser</h2>
@@ -708,10 +800,11 @@
     </div>
 
     <div class="grid-3" id="plugin-grid"></div>
+    <div class="mod-more-wrap" id="plugin-more-wrap"></div>
   </section>
 
   <!-- Benchmarks -->
-  <section id="benchmarks">
+  <section id="benchmarks" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">AArch64 Benchmark Ledger (v4.7.5)</h2>
@@ -748,7 +841,7 @@
   </section>
 
   <!-- Security & Supply-Chain Integrity -->
-  <section id="security">
+  <section id="security" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">Security &amp; Supply-Chain Integrity</h2>
@@ -782,17 +875,14 @@
     </div>
   </section>
 
-  <!-- Cross-Platform Architecture & OS Matrix -->
-  <section id="targets">
-    <div class="sec-head">
-      <div>
-        <h2 class="sec-title">Cross-Architecture &amp; Multi-OS Targets</h2>
-        <p class="sec-sub">Inspect available targets with <code>zoren targets</code> or emit standalone binaries &amp; portable C11 via <code>--target</code>.</p>
-      </div>
-      <span class="sec-label">aarch64 · x86_64 · riscv64 · armv7 · wasm32</span>
-    </div>
-
-    <div class="panel table-wrap">
+  <!-- Cross-Platform Architecture & OS Matrix (calm collapsible reference) -->
+  <section id="targets" class="reveal">
+    <details class="ref-drawer" id="targets-drawer">
+      <summary>
+        <span>Cross-Architecture &amp; Multi-OS Targets <span style="color:var(--dim); font-weight:400; font-size:0.84rem; margin-left:0.4rem;">aarch64 · x86_64 · riscv64 · armv7 · wasm32</span></span>
+        <span class="drawer-hint">10 targets <span class="chev">▸</span></span>
+      </summary>
+      <div class="table-wrap">
       <table class="spec">
         <thead>
           <tr>
@@ -815,11 +905,12 @@
           <tr><td><strong>wasm32 / wasi</strong></td><td><code>wasm32-unknown-wasi</code></td><td>Wasm32 + Browser Runner</td><td><code>zoren build app.zor --target wasm32</code></td></tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- Everyday CLI -->
-  <section id="cli">
+  <section id="cli" class="reveal">
     <div class="sec-head">
       <div>
         <h2 class="sec-title">Toolchain CLI &amp; Editors</h2>
@@ -845,7 +936,7 @@
   </section>
 
   <!-- Developer Card -->
-  <section id="developer">
+  <section id="developer" class="reveal">
     <div class="panel dev-card">
       <img class="dev-avatar" src="https://avatars.githubusercontent.com/u/140545024?v=4" alt="Pradeep (@juniorsir)" onerror="this.style.display='none'">
       <div class="dev-info">
@@ -1390,23 +1481,33 @@ const plugins = [
 ];
 
 let activeCat = "all";
+let showAllPlugins = false;
 function filterPlugins(cat, btn) {
   activeCat = cat;
+  showAllPlugins = false;
   document.querySelectorAll("#plugin-cats .tab").forEach(t => t.classList.remove("active"));
   if (btn) btn.classList.add("active");
+  renderPlugins();
+}
+function toggleAllPlugins() {
+  showAllPlugins = !showAllPlugins;
   renderPlugins();
 }
 function renderPlugins() {
   const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const q = document.getElementById("plugin-search").value.trim().toLowerCase();
   const safeQ = escHtml(q);
-  const list = plugins.filter(p =>
+  const full = plugins.filter(p =>
     (activeCat === "all" || p.cat === activeCat) &&
     (!q || p.name.includes(q) || p.desc.toLowerCase().includes(q) || p.sigs.some(s => s.toLowerCase().includes(q)))
   );
+  const cap = (activeCat === "all" && !q && !showAllPlugins) ? 9 : full.length;
+  const list = full.slice(0, cap);
   const grid = document.getElementById("plugin-grid");
+  const moreWrap = document.getElementById("plugin-more-wrap");
   if (!list.length) {
     grid.innerHTML = `<div class="panel pad"><p style="margin:0;color:var(--muted)">No modules matching "${safeQ}". Run <code>zrn search ${safeQ}</code> locally.</p></div>`;
+    if (moreWrap) moreWrap.innerHTML = "";
     return;
   }
   grid.innerHTML = list.map(p => `
@@ -1425,6 +1526,13 @@ function renderPlugins() {
         </div>
       </div>
     </div>`).join("");
+  if (moreWrap) {
+    if (activeCat === "all" && !q && full.length > 9) {
+      moreWrap.innerHTML = `<button class="btn btn-xs" onclick="toggleAllPlugins()">${showAllPlugins ? "show fewer" : `show all ${full.length} featured modules →`}</button>`;
+    } else {
+      moreWrap.innerHTML = "";
+    }
+  }
 }
 
 const benchData = {
@@ -1513,13 +1621,18 @@ function selectBench(key, btn) {
             <span><strong>${r.name}</strong> <span style="color:var(--muted); font-size:0.78rem">(${r.note})</span></span>
             <span style="font-family:var(--mono)"><strong>${r.ms.toLocaleString()} ms</strong></span>
           </div>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${r.color}"></div></div>
+          <div class="bar-track"><div class="bar-fill" data-pct="${pct}" style="width:0%; background:${r.color}"></div></div>
         </div>`;
     }).join("");
   };
   document.getElementById("bench-bars").innerHTML = renderRows(benchData[key]);
   const cb = document.getElementById("compile-bars");
   if (cb && compileBenchData[key]) cb.innerHTML = renderRows(compileBenchData[key]);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll(".bar-fill[data-pct]").forEach(el => {
+      el.style.width = el.dataset.pct + "%";
+    });
+  }));
 }
 
 function copyById(id, btn) {
@@ -1556,6 +1669,75 @@ selectExample(0, document.querySelector("#example-tabs .tab"));
 selectSolution(0, document.querySelector("#sol-tabs .sol-btn"));
 selectBench("fib", document.querySelector("#bench-tabs .tab"));
 renderPlugins();
+// 60fps Scroll Progress, Scroll-Reveal, Animated Counters & Drawer Auto-Open
+(function initMotion() {
+  const prog = document.getElementById("scroll-progress");
+  if (prog) {
+    const onScroll = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      prog.style.width = Math.min(100, (window.scrollY / max) * 100).toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveals = document.querySelectorAll(".reveal");
+  if (!reduced && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          if (en.target.id === "benchmarks") {
+            document.querySelectorAll(".bar-fill[data-pct]").forEach(el => {
+              el.style.width = el.dataset.pct + "%";
+            });
+          }
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add("in"));
+  }
+
+  // Smooth count-up for hero metrics
+  if (!reduced) {
+    document.querySelectorAll(".count-up").forEach(el => {
+      const target = parseInt(el.dataset.to, 10) || 0;
+      const start = performance.now();
+      const dur = 820;
+      const tick = now => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Smooth cross-fade when switching interactive tabs
+  ["hero-out", "ex-code", "ex-output", "sol-code", "sol-output"].forEach(id => {
+    const orig = document.getElementById(id);
+    if (!orig) return;
+    new MutationObserver(() => {
+      orig.classList.remove("swap-in");
+      void orig.offsetWidth;
+      orig.classList.add("swap-in");
+    }).observe(orig, { childList: true, characterData: true, subtree: true });
+  });
+
+  // Auto-open collapsible reference drawer when navigated to via #grammar / #targets
+  const openDrawerForHash = () => {
+    const h = location.hash;
+    if (h === "#grammar") { const d = document.getElementById("grammar-drawer"); if (d) d.open = true; }
+    if (h === "#targets") { const d = document.getElementById("targets-drawer"); if (d) d.open = true; }
+  };
+  window.addEventListener("hashchange", openDrawerForHash);
+  openDrawerForHash();
+})();
 </script>
 </body>
 </html>
