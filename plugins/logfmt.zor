@@ -1,0 +1,73 @@
+// Zoren Structured Logfmt Encoder & Field Extractor (plugins/logfmt.zor)
+// Formats injection-safe key=value structured log lines and extracts fields cleanly.
+
+bring text
+
+open flow logfmt_clean_val(v: Text) -> Text {
+    flex s = v
+    if contains(s, "\r") { s = replace(s, "\r", " ") }
+    if contains(s, "\n") { s = replace(s, "\n", " ") }
+    if contains(s, "\"") { s = replace(s, "\"", "\\\"") }
+    deliver s
+}
+
+open flow logfmt_kv(key: Text, val: Text) -> Text {
+    flex k = str_trim(key)
+    if contains(k, " ") { k = replace(k, " ", "_") }
+    if contains(k, "\r") { k = replace(k, "\r", "") }
+    if contains(k, "\n") { k = replace(k, "\n", "") }
+    flex v = logfmt_clean_val(val)
+    if length(v) == 0 || contains(v, " ") || contains(v, "=") || contains(v, "\\\"") {
+        flex quoted = str_concat(str_concat("\"", v), "\"")
+        deliver str_concat(str_concat(k, "="), quoted)
+    }
+    deliver str_concat(str_concat(k, "="), v)
+}
+
+open flow logfmt_append(line: Text, key: Text, val: Text) -> Text {
+    flex pair = logfmt_kv(key, val)
+    if length(line) == 0 { deliver pair }
+    deliver str_concat(str_concat(line, " "), pair)
+}
+
+open flow logfmt_line(level: Text, service: Text, msg: Text) -> Text {
+    flex out = logfmt_kv("level", str_lower(level))
+    out = logfmt_append(out, "svc", service)
+    deliver logfmt_append(out, "msg", msg)
+}
+
+open flow logfmt_get(line: Text, key: Text) -> Text {
+    flex pat = str_concat(key, "=")
+    flex rest = str_trim(line)
+    flex i = 0
+    repeat while (i < 64) {
+        if starts_with(rest, pat) {
+            flex val = str_slice(rest, length(pat), length(rest))
+            if starts_with(val, "\"") {
+                flex inner = str_slice(val, 1, length(val))
+                flex endq = str_find(inner, "\"")
+                if endq < 0 { deliver inner }
+                deliver str_slice(inner, 0, endq)
+            }
+            flex sp = str_find(val, " ")
+            if sp < 0 { deliver val }
+            deliver str_slice(val, 0, sp)
+        }
+        // Advance past current token (respecting quoted values)
+        flex eq = str_find(rest, "=")
+        if eq < 0 { deliver "" }
+        flex after_eq = str_slice(rest, eq + 1, length(rest))
+        if starts_with(after_eq, "\"") {
+            flex inner = str_slice(after_eq, 1, length(after_eq))
+            flex endq = str_find(inner, "\"")
+            if endq < 0 { deliver "" }
+            rest = str_trim(str_slice(inner, endq + 1, length(inner)))
+        } else {
+            flex sp = str_find(after_eq, " ")
+            if sp < 0 { deliver "" }
+            rest = str_trim(str_slice(after_eq, sp + 1, length(after_eq)))
+        }
+        i = i + 1
+    }
+    deliver ""
+}

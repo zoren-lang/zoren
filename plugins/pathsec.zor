@@ -1,0 +1,75 @@
+// Zoren Safe Path Normalization & Traversal Jail Guard (plugins/pathsec.zor)
+// Joins paths cleanly, normalizes separators, extracts basename/dirname, and blocks ../ escapes.
+
+bring text
+
+open flow path_clean_slashes(p: Text) -> Text {
+    flex s = str_trim(p)
+    if contains(s, "\\") { s = replace(s, "\\", "/") }
+    flex i = 0
+    repeat while (i < 16) {
+        if !contains(s, "//") { escape }
+        s = replace(s, "//", "/")
+        i = i + 1
+    }
+    if contains(s, "/./") { s = replace(s, "/./", "/") }
+    deliver s
+}
+
+open flow path_has_traversal(p: Text) -> Bool {
+    flex s = p
+    if contains(s, "\\") { s = replace(s, "\\", "/") }
+    if contains(s, "..") {
+        if constant_time_compare(s, "..") { deliver true }
+        if starts_with(s, "../") || ends_with(s, "/..") || contains(s, "/../") {
+            deliver true
+        }
+    }
+    if contains(s, "%2e%2e") || contains(s, "%2E%2E") { deliver true }
+    if contains(s, "%2f") || contains(s, "%2F") || contains(s, "%5c") || contains(s, "%5C") {
+        deliver true
+    }
+    deliver false
+}
+
+open flow path_join(base: Text, child: Text) -> Text {
+    if path_has_traversal(child) { deliver "" }
+    flex b = path_clean_slashes(base)
+    flex c = path_clean_slashes(child)
+    if length(b) == 0 { deliver c }
+    if length(c) == 0 { deliver b }
+    if starts_with(c, "/") { c = str_slice(c, 1, length(c)) }
+    if ends_with(b, "/") { deliver str_concat(b, c) }
+    deliver str_concat(str_concat(b, "/"), c)
+}
+
+open flow path_is_within(base: Text, target: Text) -> Bool {
+    if path_has_traversal(target) { deliver false }
+    flex b = path_clean_slashes(base)
+    flex t = path_clean_slashes(target)
+    if length(b) == 0 || length(t) == 0 { deliver false }
+    if !ends_with(b, "/") { b = str_concat(b, "/") }
+    if constant_time_compare(str_concat(t, "/"), b) { deliver true }
+    deliver starts_with(t, b)
+}
+
+open flow path_basename(p: Text) -> Text {
+    flex s = path_clean_slashes(p)
+    if ends_with(s, "/") && length(s) > 1 {
+        s = str_slice(s, 0, length(s) - 1)
+    }
+    flex sl = last_index_of(s, "/")
+    if sl < 0 { deliver s }
+    deliver str_slice(s, sl + 1, length(s))
+}
+
+open flow path_dirname(p: Text) -> Text {
+    flex s = path_clean_slashes(p)
+    if ends_with(s, "/") && length(s) > 1 {
+        s = str_slice(s, 0, length(s) - 1)
+    }
+    flex sl = last_index_of(s, "/")
+    if sl < 0 { deliver "." }
+    if sl == 0 { deliver "/" }
+    deliver str_slice(s, 0, sl)
+}

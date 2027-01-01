@@ -1,0 +1,56 @@
+// Zoren HTTP Cookie Parser & Hardened Set-Cookie Builder (plugins/cookie.zor)
+// Parses Cookie headers, builds HttpOnly/Secure/SameSite Set-Cookie values, and blocks CRLF injection.
+
+bring text
+bring security
+
+open flow cookie_is_safe_token(s: Text) -> Bool {
+    if length(s) == 0 { deliver false }
+    if contains(s, "\r") || contains(s, "\n") || contains(s, ";") || contains(s, " ") {
+        deliver false
+    }
+    deliver true
+}
+
+open flow cookie_get(header: Text, name: Text) -> Text {
+    if length(header) == 0 || length(name) == 0 { deliver "" }
+    flex needle = str_concat(name, "=")
+    flex rest = str_trim(header)
+    flex i = 0
+    repeat while (i < 64) {
+        flex semi = str_find(rest, ";")
+        flex pair = rest
+        if semi >= 0 {
+            pair = str_slice(rest, 0, semi)
+        }
+        pair = str_trim(pair)
+        if starts_with(pair, needle) {
+            deliver str_slice(pair, length(needle), length(pair))
+        }
+        if semi < 0 { escape }
+        rest = str_trim(str_slice(rest, semi + 1, length(rest)))
+        i = i + 1
+    }
+    deliver ""
+}
+
+// Builds hardened Set-Cookie header value with HttpOnly, Secure, Path=/, and SameSite.
+open flow cookie_build_secure(name: Text, value: Text, max_age_sec: Int, same_site: Text) -> Text {
+    if !cookie_is_safe_token(name) || !cookie_is_safe_token(value) { deliver "" }
+    flex ss = same_site
+    if !constant_time_compare(ss, "Strict") && !constant_time_compare(ss, "Lax") && !constant_time_compare(ss, "None") {
+        ss = "Strict"
+    }
+    flex base = str_concat(str_concat(name, "="), value)
+    flex attrs = "; Path=/; HttpOnly; Secure; SameSite="
+    flex out = str_concat(str_concat(base, attrs), ss)
+    if max_age_sec >= 0 {
+        out = str_concat(str_concat(out, "; Max-Age="), int_to_str(max_age_sec))
+    }
+    deliver out
+}
+
+open flow cookie_delete(name: Text) -> Text {
+    if !cookie_is_safe_token(name) { deliver "" }
+    deliver str_concat(name, "=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0")
+}

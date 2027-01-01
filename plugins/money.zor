@@ -1,0 +1,93 @@
+// Zoren Exact Minor-Unit Money Math Module (plugins/money.zor)
+// Zero-float currency arithmetic in cents/paise with basis-point fees, tax, splits, and formatting.
+
+bring text
+
+open flow money_from_major(major: Int, minor: Int) -> Int {
+    if major < 0 {
+        deliver major * 100 - minor
+    }
+    deliver major * 100 + minor
+}
+
+open flow money_major(amount_minor: Int) -> Int {
+    deliver amount_minor / 100
+}
+
+open flow money_minor_part(amount_minor: Int) -> Int {
+    flex m = amount_minor % 100
+    if m < 0 { deliver 0 - m }
+    deliver m
+}
+
+// Safe integer add returning 0 on overflow check via caller flag helper
+open flow money_add_safe(a: Int, b: Int) -> Int {
+    if b > 0 && a > 9000000000000000000 - b { deliver 0 }
+    if b < 0 && a < -9000000000000000000 - b { deliver 0 }
+    deliver a + b
+}
+
+// Basis points: 100 bps = 1.00%, 1800 bps = 18.00%, 250 bps = 2.50% (rounded half-up)
+open flow money_apply_bps(amount_minor: Int, bps: Int) -> Int {
+    if amount_minor == 0 || bps == 0 { deliver 0 }
+    flex sign = 1
+    flex a = amount_minor
+    if a < 0 {
+        sign = -1
+        a = 0 - a
+    }
+    flex b = bps
+    if b < 0 {
+        sign = 0 - sign
+        b = 0 - b
+    }
+    flex res = (a * b + 5000) / 10000
+    deliver sign * res
+}
+
+open flow money_with_tax_bps(amount_minor: Int, tax_bps: Int) -> Int {
+    deliver amount_minor + money_apply_bps(amount_minor, tax_bps)
+}
+
+open flow money_with_discount_bps(amount_minor: Int, discount_bps: Int) -> Int {
+    flex disc = money_apply_bps(amount_minor, discount_bps)
+    if disc > amount_minor { deliver 0 }
+    deliver amount_minor - disc
+}
+
+// Split amount evenly among n parts; returns share for part_idx (0..n-1) with remainder on first parts.
+open flow money_split_part(total_minor: Int, parts: Int, part_idx: Int) -> Int {
+    if parts <= 0 || part_idx < 0 || part_idx >= parts { deliver 0 }
+    flex base = total_minor / parts
+    flex rem = total_minor % parts
+    if rem > 0 && part_idx < rem {
+        deliver base + 1
+    }
+    if rem < 0 && part_idx < (0 - rem) {
+        deliver base - 1
+    }
+    deliver base
+}
+
+open flow money_format(amount_minor: Int, currency: Text) -> Text {
+    flex neg = false
+    flex abs_val = amount_minor
+    if abs_val < 0 {
+        neg = true
+        abs_val = 0 - abs_val
+    }
+    flex maj = abs_val / 100
+    flex min = abs_val % 100
+    flex min_s = int_to_str(min)
+    if min < 10 {
+        min_s = str_concat("0", min_s)
+    }
+    flex num = str_concat(str_concat(int_to_str(maj), "."), min_s)
+    if neg {
+        num = str_concat("-", num)
+    }
+    if length(currency) > 0 {
+        deliver str_concat(str_concat(currency, " "), num)
+    }
+    deliver num
+}

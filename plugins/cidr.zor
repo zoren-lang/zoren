@@ -1,0 +1,90 @@
+// Zoren IPv4 Parser, CIDR Matcher & Private Range Classifier (plugins/cidr.zor)
+// Packs IPv4 addresses into 32-bit ints, checks CIDR containment, and classifies private/SSRF ranges.
+
+bring text
+
+open flow ipv4_parse(ip: Text) -> Int {
+    flex s = str_trim(ip)
+    if count_occurrences(s, ".") != 3 { deliver -1 }
+    flex d1 = str_find(s, ".")
+    if d1 <= 0 { deliver -1 }
+    flex o1_s = str_slice(s, 0, d1)
+    flex r1 = str_slice(s, d1 + 1, length(s))
+    flex d2 = str_find(r1, ".")
+    if d2 <= 0 { deliver -1 }
+    flex o2_s = str_slice(r1, 0, d2)
+    flex r2 = str_slice(r1, d2 + 1, length(r1))
+    flex d3 = str_find(r2, ".")
+    if d3 <= 0 { deliver -1 }
+    flex o3_s = str_slice(r2, 0, d3)
+    flex o4_s = str_slice(r2, d3 + 1, length(r2))
+    if length(o1_s) > 3 || length(o2_s) > 3 || length(o3_s) > 3 || length(o4_s) == 0 || length(o4_s) > 3 {
+        deliver -1
+    }
+    flex o1 = to_int(o1_s)
+    flex o2 = to_int(o2_s)
+    flex o3 = to_int(o3_s)
+    flex o4 = to_int(o4_s)
+    if o1 < 0 || o1 > 255 || o2 < 0 || o2 > 255 || o3 < 0 || o3 > 255 || o4 < 0 || o4 > 255 {
+        deliver -1
+    }
+    deliver (o1 << 24) | (o2 << 16) | (o3 << 8) | o4
+}
+
+open flow ipv4_format(packed: Int) -> Text {
+    if packed < 0 { deliver "" }
+    flex o1 = (packed >> 24) & 255
+    flex o2 = (packed >> 16) & 255
+    flex o3 = (packed >> 8) & 255
+    flex o4 = packed & 255
+    flex p12 = str_concat(str_concat(int_to_str(o1), "."), int_to_str(o2))
+    flex p34 = str_concat(str_concat(int_to_str(o3), "."), int_to_str(o4))
+    deliver str_concat(str_concat(p12, "."), p34)
+}
+
+open flow cidr_contains(cidr: Text, ip: Text) -> Bool {
+    flex slash = str_find(cidr, "/")
+    if slash <= 0 { deliver false }
+    flex net_s = str_slice(cidr, 0, slash)
+    flex prefix_s = str_slice(cidr, slash + 1, length(cidr))
+    if length(prefix_s) == 0 { deliver false }
+    flex prefix = to_int(prefix_s)
+    if prefix < 0 || prefix > 32 { deliver false }
+    flex net = ipv4_parse(net_s)
+    flex target = ipv4_parse(ip)
+    if net < 0 || target < 0 { deliver false }
+    if prefix == 0 { deliver true }
+    flex shift = 32 - prefix
+    deliver (net >> shift) == (target >> shift)
+}
+
+open flow ipv4_is_private(ip: Text) -> Bool {
+    if cidr_contains("10.0.0.0/8", ip) { deliver true }
+    if cidr_contains("172.16.0.0/12", ip) { deliver true }
+    if cidr_contains("192.168.0.0/16", ip) { deliver true }
+    deliver false
+}
+
+open flow ipv4_is_loopback(ip: Text) -> Bool {
+    deliver cidr_contains("127.0.0.0/8", ip)
+}
+
+open flow ipv4_is_link_local(ip: Text) -> Bool {
+    deliver cidr_contains("169.254.0.0/16", ip)
+}
+
+open flow ipv4_is_cgnat(ip: Text) -> Bool {
+    deliver cidr_contains("100.64.0.0/10", ip)
+}
+
+open flow ipv4_is_public_routable(ip: Text) -> Bool {
+    if ipv4_parse(ip) < 0 { deliver false }
+    if cidr_contains("0.0.0.0/8", ip) { deliver false }
+    if ipv4_is_loopback(ip) { deliver false }
+    if ipv4_is_private(ip) { deliver false }
+    if ipv4_is_link_local(ip) { deliver false }
+    if ipv4_is_cgnat(ip) { deliver false }
+    if cidr_contains("224.0.0.0/4", ip) { deliver false }
+    if cidr_contains("240.0.0.0/4", ip) { deliver false }
+    deliver true
+}

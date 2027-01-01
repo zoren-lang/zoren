@@ -1,0 +1,82 @@
+// Zoren MIME Type Lookup & Safe Upload Classifier (plugins/mime.zor)
+// Maps file extensions to Content-Type headers, identifies text/binary, and sniffs file magic hex.
+
+bring text
+bring security
+
+open flow mime_ext_from_name(filename: Text) -> Text {
+    flex name = str_lower(str_trim(filename))
+    flex dot = last_index_of(name, ".")
+    if dot < 0 || dot >= length(name) - 1 { deliver "" }
+    deliver str_slice(name, dot + 1, length(name))
+}
+
+open flow mime_from_ext(ext: Text) -> Text {
+    flex e = str_lower(str_trim(ext))
+    if starts_with(e, ".") { e = str_slice(e, 1, length(e)) }
+    if constant_time_compare(e, "html") || constant_time_compare(e, "htm") { deliver "text/html; charset=utf-8" }
+    if constant_time_compare(e, "css") { deliver "text/css; charset=utf-8" }
+    if constant_time_compare(e, "js") || constant_time_compare(e, "mjs") { deliver "text/javascript; charset=utf-8" }
+    if constant_time_compare(e, "json") { deliver "application/json" }
+    if constant_time_compare(e, "zcf") { deliver "application/zcf" }
+    if constant_time_compare(e, "xml") { deliver "application/xml" }
+    if constant_time_compare(e, "txt") || constant_time_compare(e, "log") { deliver "text/plain; charset=utf-8" }
+    if constant_time_compare(e, "md") { deliver "text/markdown; charset=utf-8" }
+    if constant_time_compare(e, "csv") { deliver "text/csv; charset=utf-8" }
+    if constant_time_compare(e, "svg") { deliver "image/svg+xml" }
+    if constant_time_compare(e, "png") { deliver "image/png" }
+    if constant_time_compare(e, "jpg") || constant_time_compare(e, "jpeg") { deliver "image/jpeg" }
+    if constant_time_compare(e, "gif") { deliver "image/gif" }
+    if constant_time_compare(e, "webp") { deliver "image/webp" }
+    if constant_time_compare(e, "ico") { deliver "image/x-icon" }
+    if constant_time_compare(e, "pdf") { deliver "application/pdf" }
+    if constant_time_compare(e, "zip") { deliver "application/zip" }
+    if constant_time_compare(e, "gz") || constant_time_compare(e, "tgz") { deliver "application/gzip" }
+    if constant_time_compare(e, "wasm") { deliver "application/wasm" }
+    if constant_time_compare(e, "mp4") { deliver "video/mp4" }
+    if constant_time_compare(e, "mp3") { deliver "audio/mpeg" }
+    if constant_time_compare(e, "woff2") { deliver "font/woff2" }
+    if constant_time_compare(e, "zor") { deliver "text/x-zoren; charset=utf-8" }
+    deliver "application/octet-stream"
+}
+
+open flow mime_from_filename(filename: Text) -> Text {
+    deliver mime_from_ext(mime_ext_from_name(filename))
+}
+
+open flow mime_is_text(content_type: Text) -> Bool {
+    flex ct = str_lower(content_type)
+    if starts_with(ct, "text/") { deliver true }
+    if contains(ct, "json") || contains(ct, "xml") || contains(ct, "javascript") || contains(ct, "zcf") {
+        deliver true
+    }
+    deliver false
+}
+
+// Allowlist safe static uploads (blocks executable, HTML/SVG XSS, and script extensions)
+open flow mime_is_safe_upload(filename: Text) -> Bool {
+    flex e = mime_ext_from_name(filename)
+    if constant_time_compare(e, "png") { deliver true }
+    if constant_time_compare(e, "jpg") || constant_time_compare(e, "jpeg") { deliver true }
+    if constant_time_compare(e, "gif") { deliver true }
+    if constant_time_compare(e, "webp") { deliver true }
+    if constant_time_compare(e, "pdf") { deliver true }
+    if constant_time_compare(e, "txt") { deliver true }
+    if constant_time_compare(e, "csv") { deliver true }
+    if constant_time_compare(e, "zip") { deliver true }
+    deliver false
+}
+
+// Sniffs lowercase hex file header bytes to detect true format (prevents spoofed extensions)
+open flow mime_sniff_hex(header_hex: Text) -> Text {
+    flex h = str_lower(str_trim(header_hex))
+    if starts_with(h, "89504e470d0a1a0a") { deliver "image/png" }
+    if starts_with(h, "ffd8ff") { deliver "image/jpeg" }
+    if starts_with(h, "47494638") { deliver "image/gif" }
+    if starts_with(h, "25504446") { deliver "application/pdf" }
+    if starts_with(h, "504b0304") { deliver "application/zip" }
+    if starts_with(h, "1f8b") { deliver "application/gzip" }
+    if starts_with(h, "7f454c46") { deliver "application/x-elf" }
+    if starts_with(h, "0061736d") { deliver "application/wasm" }
+    deliver "application/octet-stream"
+}

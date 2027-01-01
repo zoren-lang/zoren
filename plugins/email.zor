@@ -1,0 +1,74 @@
+// Zoren Email Validator, Normalizer & PII Masker (plugins/email.zor)
+// Validates email syntax, blocks CRLF header injection, masks addresses, and flags disposable domains.
+
+bring text
+bring security
+
+open flow email_has_ctl(s: Text) -> Bool {
+    if contains(s, "\r") || contains(s, "\n") || contains(s, "\t") { deliver true }
+    deliver false
+}
+
+open flow email_normalize(addr: Text) -> Text {
+    deliver str_lower(str_trim(addr))
+}
+
+open flow email_local_part(addr: Text) -> Text {
+    flex s = email_normalize(addr)
+    flex at = str_find(s, "@")
+    if at <= 0 { deliver "" }
+    deliver str_slice(s, 0, at)
+}
+
+open flow email_domain(addr: Text) -> Text {
+    flex s = email_normalize(addr)
+    flex at = str_find(s, "@")
+    if at < 0 { deliver "" }
+    deliver str_slice(s, at + 1, length(s))
+}
+
+open flow email_is_valid(addr: Text) -> Bool {
+    if email_has_ctl(addr) { deliver false }
+    flex s = email_normalize(addr)
+    flex n = length(s)
+    if n < 5 || n > 254 { deliver false }
+    if contains(s, " ") || contains(s, ",") || contains(s, ";") || contains(s, "<") || contains(s, ">") {
+        deliver false
+    }
+    if count_occurrences(s, "@") != 1 { deliver false }
+    flex at = str_find(s, "@")
+    if at <= 0 || at > 64 { deliver false }
+    flex local = str_slice(s, 0, at)
+    flex dom = str_slice(s, at + 1, n)
+    if starts_with(local, ".") || ends_with(local, ".") || contains(local, "..") {
+        deliver false
+    }
+    if length(dom) < 3 || starts_with(dom, ".") || ends_with(dom, ".") || starts_with(dom, "-") || ends_with(dom, "-") {
+        deliver false
+    }
+    if contains(dom, "..") || !contains(dom, ".") { deliver false }
+    flex last_dot = last_index_of(dom, ".")
+    flex tld_len = length(dom) - last_dot - 1
+    if tld_len < 2 || tld_len > 24 { deliver false }
+    deliver true
+}
+
+open flow email_mask(addr: Text) -> Text {
+    if !email_is_valid(addr) { deliver "***" }
+    flex local = email_local_part(addr)
+    flex dom = email_domain(addr)
+    flex first = str_slice(local, 0, 1)
+    deliver str_concat(str_concat(first, "***@"), dom)
+}
+
+open flow email_is_disposable(addr: Text) -> Bool {
+    flex dom = email_domain(addr)
+    if constant_time_compare(dom, "mailinator.com") { deliver true }
+    if constant_time_compare(dom, "guerrillamail.com") { deliver true }
+    if constant_time_compare(dom, "tempmail.com") { deliver true }
+    if constant_time_compare(dom, "10minutemail.com") { deliver true }
+    if constant_time_compare(dom, "yopmail.com") { deliver true }
+    if constant_time_compare(dom, "trashmail.com") { deliver true }
+    if constant_time_compare(dom, "sharklasers.com") { deliver true }
+    deliver false
+}
