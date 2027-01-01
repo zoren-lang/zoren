@@ -1,0 +1,110 @@
+/* Motion System — Subtle, Intentional, Reduced-Motion Safe */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--amber);
+  z-index: 100;
+  pointer-events: none;
+  transform-origin: left;
+}
+
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flowDash {
+  from { stroke-dashoffset: 180; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pulseLive {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(84, 214, 160, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(84, 214, 160, 0); }
+}
+
+@keyframes panelSwap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Staggered hero introduction (~1000ms total) */
+.hero-intro > * {
+  opacity: 0;
+  animation: heroRise 760ms var(--ease-out) forwards;
+}
+.hero-intro > *:nth-child(1) { animation-delay: 40ms; }
+.hero-intro > *:nth-child(2) { animation-delay: 120ms; }
+.hero-intro > *:nth-child(3) { animation-delay: 220ms; }
+.hero-intro > *:nth-child(4) { animation-delay: 320ms; }
+.hero-intro > *:nth-child(5) { animation-delay: 410ms; }
+
+.hero-visual {
+  opacity: 0;
+  animation: heroRise 920ms var(--ease-out) 180ms forwards;
+}
+
+.status-dot {
+  animation: pulseLive 2.6s ease-in-out infinite;
+}
+
+/* Metallic Zoren symbol illuminated dataflow paths */
+.z-flow-path {
+  stroke-dasharray: 48 132;
+  animation: flowDash 6.5s linear infinite;
+}
+.z-flow-path--slow {
+  animation-duration: 9s;
+  animation-delay: -2.4s;
+}
+
+/* Scroll-triggered reveals */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth panel cross-fade on tab / stage switches */
+.is-swapping {
+  animation: panelSwap 280ms var(--ease-out);
+}
+
+/* Pause nonessential loops when off-viewport */
+.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-intro > *,
+  .hero-visual,
+  .is-swapping {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .z-flow-path,
+  .status-dot {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .bench-fill,
+  .eco-fill,
+  .compiler-track-fill {
+    transition: none !important;
+  }
+}

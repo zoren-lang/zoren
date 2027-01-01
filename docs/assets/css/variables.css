@@ -1,0 +1,115 @@
+/* Zoren Design System — Tokens & Themes */
+:root {
+  color-scheme: dark;
+
+  /* Dark palette (default) */
+  --bg: #08090B;
+  --bg-secondary: #0E1013;
+  --surface: #15171B;
+  --surface-hover: #1C1F25;
+  --code-bg: #0B0D10;
+  --code-head: #111317;
+  --term-bg: #07080A;
+
+  --text: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+
+  --amber: #FFAB36;
+  --amber-hover: #FFC166;
+  --amber-highlight: #FFD18A;
+  --amber-soft: rgba(255, 171, 54, 0.12);
+  --amber-border: rgba(255, 171, 54, 0.36);
+  --on-amber: #0B0906;
+
+  --success: #54D6A0;
+  --success-soft: rgba(84, 214, 160, 0.12);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --nav-bg: rgba(8, 9, 11, 0.78);
+  --bar-neutral: rgba(255, 255, 255, 0.22);
+  --bar-track: rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 28px 64px -28px rgba(0, 0, 0, 0.85);
+  --shadow-md: 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+  --shadow-drop: 0 20px 44px -16px rgba(0, 0, 0, 0.8);
+
+  /* Syntax highlighting (dark) */
+  --tok-kw: #D4BFFF;
+  --tok-ctrl: #F5A3B7;
+  --tok-post: #FFAB36;
+  --tok-ty: #FFD18A;
+  --tok-str: #86E1B4;
+  --tok-interp: #7DD3FC;
+  --tok-num: #FDBA74;
+  --tok-fn: #93C5FD;
+  --tok-op: #A1A1AA;
+  --tok-cmt: #6B7280;
+  --tok-bool: #FCA5A5;
+
+  /* Typography */
+  --font-display: "Space Grotesk", "Geist", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Geist", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 8px Spacing Scale */
+  --sp-1: 0.5rem;   /* 8px */
+  --sp-2: 1rem;     /* 16px */
+  --sp-3: 1.5rem;   /* 24px */
+  --sp-4: 2rem;     /* 32px */
+  --sp-5: 2.5rem;   /* 40px */
+  --sp-6: 3rem;     /* 48px */
+  --sp-8: 4rem;     /* 64px */
+  --sp-10: 5rem;    /* 80px */
+  --sp-15: 7.5rem;  /* 120px */
+  --sp-18: 9rem;    /* 144px */
+
+  /* Layout & Radii */
+  --container: 1280px;
+  --nav-h: 64px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+
+  /* Motion Curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-micro: cubic-bezier(0.2, 0, 0, 1);
+  --dur-micro: 180ms;
+  --dur-ui: 320ms;
+  --dur-reveal: 720ms;
+}
+
+/* Warm, accessible light theme */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #FAF8F4;
+  --bg-secondary: #F2EEE7;
+  --surface: #FFFFFF;
+  --surface-hover: #F7F4EE;
+  --code-bg: #16181D;
+  --code-head: #1F2229;
+  --term-bg: #101216;
+
+  --text: #141416;
+  --text-secondary: #52525B;
+  --text-muted: #6B6B73;
+
+  --amber: #B45309;
+  --amber-hover: #92400E;
+  --amber-highlight: #D97706;
+  --amber-soft: rgba(180, 83, 9, 0.09);
+  --amber-border: rgba(180, 83, 9, 0.34);
+  --on-amber: #FFFDF8;
+
+  --success: #0F766E;
+  --success-soft: rgba(15, 118, 110, 0.1);
+  --border: rgba(20, 20, 22, 0.1);
+  --border-strong: rgba(20, 20, 22, 0.2);
+  --nav-bg: rgba(250, 248, 244, 0.84);
+  --bar-neutral: rgba(20, 20, 22, 0.24);
+  --bar-track: rgba(20, 20, 22, 0.08);
+  --shadow-lg: 0 28px 60px -30px rgba(20, 20, 22, 0.28);
+  --shadow-md: 0 12px 28px -16px rgba(20, 20, 22, 0.18);
+  --shadow-drop: 0 18px 40px -16px rgba(20, 20, 22, 0.2);
+}
