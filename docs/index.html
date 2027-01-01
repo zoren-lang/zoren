@@ -390,14 +390,15 @@
       <p class="lead">
         Zoren compiles top-level scripts built with <code>flow</code>, <code>bind</code>/<code>flex</code>,
         <code>post(...)</code>, and <code>|&gt;</code> dataflows straight to native AArch64 binaries or WebAssembly —
-        shipping with 108 audited built-in modules and zero external package sprawl.
+        shipping with 218 audited built-in modules (<code>84 std</code> + <code>134 plugins</code>) and zero external package sprawl.
       </p>
 
       <div class="install-wrap">
         <div class="install-tabs" id="inst-tabs">
           <button class="mini-tab active" onclick="setInstallMode('curl', this)">linux / macos / termux</button>
           <button class="mini-tab" onclick="setInstallMode('ps1', this)">windows powershell</button>
-          <button class="mini-tab" onclick="setInstallMode('tar', this)">tarball (1.6M)</button>
+          <button class="mini-tab" onclick="setInstallMode('zrn', this)">zrn plugins</button>
+          <button class="mini-tab" onclick="setInstallMode('tar', this)">tarball (1.9M)</button>
           <button class="mini-tab" onclick="setInstallMode('eval', this)">one-liner</button>
         </div>
         <div class="cmd-bar">
@@ -408,15 +409,16 @@
 
       <div class="hero-actions">
         <a class="btn btn-amber" href="https://github.com/zoren-lang/zoren/releases/tag/v4.7.5">Download v4.7.5</a>
-        <a class="btn" href="#plugins">Browse 108 Modules</a>
+        <a class="btn" href="#plugins">Browse 218 Modules</a>
         <a class="btn" href="https://github.com/zoren-lang/zoren/blob/master/README.md">README</a>
       </div>
 
       <div class="meta-strip">
-        <span>Tests: <strong>300 / 300</strong></span>
-        <span>Fib(38): <strong>385.6 ms</strong></span>
-        <span>Modules: <strong>108</strong></span>
-        <span>Hardening: <strong>PAC/BTI + SSP + RELRO</strong></span>
+        <span>Tests: <strong>311 / 311</strong></span>
+        <span>Cold Build: <strong>294 ms</strong></span>
+        <span>Warm Cache: <strong>23 ms</strong></span>
+        <span>Modules: <strong>218 (134 plugins)</strong></span>
+        <span>Hardening: <strong>PAC/BTI + SSP + RELRO + Ed25519</strong></span>
       </div>
     </div>
 
@@ -608,16 +610,16 @@
   <section id="plugins">
     <div class="sec-head">
       <div>
-        <h2 class="sec-title">Built-In Module &amp; Signature Browser</h2>
-        <p class="sec-sub">Click any module card below to inspect verified exported flow signatures and copy its <code>bring</code> import.</p>
+        <h2 class="sec-title">Built-In Module &amp; Official Plugin Browser</h2>
+        <p class="sec-sub">Click any card to inspect exported signatures. Install updates anytime from the locked official repo with <code>zrn i &lt;name&gt;</code> (SHA-256 verified).</p>
       </div>
-      <span class="sec-label">117 plugins + stdlib</span>
+      <span class="sec-label">134 plugins + 84 stdlib = 218</span>
     </div>
 
     <div class="mod-controls">
       <input class="search-input" id="plugin-search" type="text" placeholder="filter modules or functions..." oninput="renderPlugins()">
       <div class="tabs" style="margin:0" id="plugin-cats">
-        <button class="tab active" onclick="filterPlugins('all', this)">all (32 featured)</button>
+        <button class="tab active" onclick="filterPlugins('all', this)">all (featured)</button>
         <button class="tab" onclick="filterPlugins('web', this)">web</button>
         <button class="tab" onclick="filterPlugins('sec', this)">security</button>
         <button class="tab" onclick="filterPlugins('dist', this)">distributed</button>
@@ -633,8 +635,8 @@
   <section id="benchmarks">
     <div class="sec-head">
       <div>
-        <h2 class="sec-title">AArch64 Benchmark Ledger (-O3)</h2>
-        <p class="sec-sub">Measured wall-clock execution across Native Zoren, Rust, C++ Clang, Node.js V8, and Python 3.14.</p>
+        <h2 class="sec-title">AArch64 Benchmark Ledger (v4.7.5)</h2>
+        <p class="sec-sub">Fresh inner runtimes across Zoren 4.7.5 (<code>--fast</code>, ~61 KB binary, 294 ms–1.36 s cold compile / 23 ms warm), Rust, C++ Clang, Node.js V8, and Python 3.14.</p>
       </div>
       <span class="sec-label">suite: benchmarks/speed_showdown</span>
     </div>
@@ -804,6 +806,7 @@ function highlightCode(src, lang) {
 const installCommands = {
   curl: "curl -sSL https://raw.githubusercontent.com/zoren-lang/zoren/master/install.sh | bash",
   ps1: "irm https://raw.githubusercontent.com/zoren-lang/zoren/master/install.ps1 | iex",
+  zrn: "zrn i email money cidr6  # official GitHub repo, SHA-256 verified",
   tar: "curl -LO https://github.com/zoren-lang/zoren/releases/download/v4.7.5/zoren-v4.7.5-linux-aarch64.tar.gz",
   eval: "zoren -e 'bind v = 7; post(\"fast mul = {v * 8}\")'"
 };
@@ -1123,6 +1126,91 @@ const plugins = [
     name: "flags", cat: "util", cap: "Deterministic",
     desc: "SHA-256 consistent percentage rollout (0..99) with allowlist, denylist & A/B variants.",
     sigs: ["flag_bucket(flag: Text, subject: Text) -> Int", "flag_is_enabled(flag: Text, subject: Text, pct: Int, allow: Text, deny: Text) -> Bool", "flag_variant(...) -> Text"]
+  },
+  {
+    name: "zcf", cat: "util", cap: "PureMemory",
+    desc: "Universal ZCF v1.0 config codec with header/sig checks, canonical JSON & Ed25519 support.",
+    sigs: ["zcf_validate(doc: Text) -> Bool", "zcf_get_str(doc: Text, section: Text, key: Text) -> Text", "zcf_get_int(doc: Text, section: Text, key: Text, fb: Int) -> Int"]
+  },
+  {
+    name: "email", cat: "sec", cap: "PureMemory",
+    desc: "Email syntax validator, CRLF injection guard, PII masker & disposable domain check.",
+    sigs: ["email_is_valid(addr: Text) -> Bool", "email_mask(addr: Text) -> Text", "email_is_disposable(addr: Text) -> Bool"]
+  },
+  {
+    name: "money", cat: "util", cap: "PureMemory",
+    desc: "Exact integer minor-unit currency math, half-up basis-point tax/fees & bill splits.",
+    sigs: ["money_with_tax_bps(amount_minor: Int, tax_bps: Int) -> Int", "money_split_part(total: Int, parts: Int, idx: Int) -> Int", "money_format(amount: Int, cur: Text) -> Text"]
+  },
+  {
+    name: "cidr", cat: "sec", cap: "PureMemory",
+    desc: "IPv4 parser, CIDR containment & private/loopback/link-local/CGNAT SSRF classifier.",
+    sigs: ["ipv4_parse(ip: Text) -> Int", "cidr_contains(cidr: Text, ip: Text) -> Bool", "ipv4_is_public_routable(ip: Text) -> Bool"]
+  },
+  {
+    name: "cidr6", cat: "sec", cap: "PureMemory",
+    desc: "IPv6 syntax validator, zone-id cleanup, ULA/link-local/v4-mapped SSRF guard.",
+    sigs: ["ipv6_is_valid(addr: Text) -> Bool", "ipv6_is_ula_private(addr: Text) -> Bool", "ipv6_is_public(addr: Text) -> Bool"]
+  },
+  {
+    name: "mime", cat: "web", cap: "PureMemory",
+    desc: "Extension to Content-Type map, upload allowlist & magic-byte hex header sniffing.",
+    sigs: ["mime_from_filename(name: Text) -> Text", "mime_is_safe_upload(name: Text) -> Bool", "mime_sniff_hex(hex: Text) -> Text"]
+  },
+  {
+    name: "cookie", cat: "web", cap: "PureMemory",
+    desc: "Cookie header parser & hardened Set-Cookie builder (HttpOnly, Secure, SameSite).",
+    sigs: ["cookie_get(header: Text, name: Text) -> Text", "cookie_build_secure(name: Text, val: Text, max_age: Int, ss: Text) -> Text", "cookie_delete(name: Text) -> Text"]
+  },
+  {
+    name: "html", cat: "sec", cap: "PureMemory",
+    desc: "XSS-safe HTML escaping, javascript:/data: href guard, tag stripping & truncation.",
+    sigs: ["html_escape(input: Text) -> Text", "html_is_safe_href(url: Text) -> Bool", "html_strip_tags(input: Text) -> Text"]
+  },
+  {
+    name: "logfmt", cat: "util", cap: "PureMemory",
+    desc: "Injection-safe key=value structured log serializer & boundary-aware parser.",
+    sigs: ["logfmt_line(level: Text, svc: Text, msg: Text) -> Text", "logfmt_append(line: Text, k: Text, v: Text) -> Text", "logfmt_get(line: Text, key: Text) -> Text"]
+  },
+  {
+    name: "pathsec", cat: "sec", cap: "PureMemory",
+    desc: "Path normalization, traversal guard (../, %2e%2e) & jail containment check.",
+    sigs: ["path_has_traversal(p: Text) -> Bool", "path_join(base: Text, child: Text) -> Text", "path_is_within(base: Text, target: Text) -> Bool"]
+  },
+  {
+    name: "ini", cat: "util", cap: "PureMemory",
+    desc: "INI [section] key=value parser with comment skipping & CRLF-safe formatting.",
+    sigs: ["ini_get(doc: Text, sec: Text, key: Text) -> Text", "ini_get_int(doc: Text, sec: Text, key: Text, fb: Int) -> Int", "ini_get_bool(doc: Text, sec: Text, key: Text, fb: Bool) -> Bool"]
+  },
+  {
+    name: "uuidx", cat: "util", cap: "Crypto",
+    desc: "UUID validator, version extractor, canonical/compact converters & SHA-256 v5 IDs.",
+    sigs: ["uuid_is_valid(u: Text) -> Bool", "uuid_version(u: Text) -> Int", "uuid_from_name(ns: Text, name: Text) -> Text"]
+  },
+  {
+    name: "iban", cat: "util", cap: "PureMemory",
+    desc: "ISO 13616 mod-97 IBAN validator (zero overflow), country extractor & masker.",
+    sigs: ["iban_is_valid(raw: Text) -> Bool", "iban_country(raw: Text) -> Text", "iban_mask(raw: Text) -> Text"]
+  },
+  {
+    name: "luhn", cat: "sec", cap: "PureMemory",
+    desc: "Card Luhn checksum validator, network detector, PAN masker & expiry/CVV checks.",
+    sigs: ["luhn_is_valid(raw: Text) -> Bool", "card_network(raw: Text) -> Text", "card_mask(raw: Text) -> Text"]
+  },
+  {
+    name: "ua", cat: "web", cap: "PureMemory",
+    desc: "HTTP User-Agent browser, OS, mobile/desktop & bot/scanner classifier.",
+    sigs: ["ua_browser(ua: Text) -> Text", "ua_os(ua: Text) -> Text", "ua_is_bot(ua: Text) -> Bool"]
+  },
+  {
+    name: "glob", cat: "util", cap: "PureMemory",
+    desc: "Iterative ReDoS-safe *, ? glob matcher & comma-separated pattern filter.",
+    sigs: ["glob_match(pat: Text, input: Text) -> Bool", "glob_match_any(csv: Text, input: Text) -> Bool", "glob_is_source_file(name: Text) -> Bool"]
+  },
+  {
+    name: "color", cat: "util", cap: "PureMemory",
+    desc: "Hex/RGB color parser, luminance calculator & WCAG AA contrast ratio checker.",
+    sigs: ["color_pack_hex(hex: Text) -> Int", "color_rgb_to_hex(r: Int, g: Int, b: Int) -> Text", "color_is_wcag_aa(fg: Text, bg: Text) -> Bool"]
   }
 ];
 
@@ -1143,7 +1231,7 @@ function renderPlugins() {
   );
   const grid = document.getElementById("plugin-grid");
   if (!list.length) {
-    grid.innerHTML = `<div class="panel pad"><p style="margin:0;color:var(--muted)">No modules matching "${safeQ}". Run <code>zoren plugin search ${safeQ}</code> locally.</p></div>`;
+    grid.innerHTML = `<div class="panel pad"><p style="margin:0;color:var(--muted)">No modules matching "${safeQ}". Run <code>zrn search ${safeQ}</code> locally.</p></div>`;
     return;
   }
   grid.innerHTML = list.map(p => `
@@ -1153,7 +1241,7 @@ function renderPlugins() {
         <span class="mod-cap">${p.cap}</span>
       </div>
       <p class="mod-desc">${p.desc}</p>
-      <div style="font-family:var(--mono); font-size:0.72rem; color:var(--amber);">bring ${p.name} · click for API</div>
+      <div style="font-family:var(--mono); font-size:0.72rem; color:var(--amber);">bring ${p.name} · zrn i ${p.name} · click for API</div>
       <div class="mod-sigs">
         ${p.sigs.map(s => `<div><code>${escHtml(s)}</code></div>`).join("")}
       </div>
