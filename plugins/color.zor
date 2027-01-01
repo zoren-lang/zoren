@@ -1,0 +1,74 @@
+// Zoren Hex/RGB Color & WCAG Contrast Ratio Module (plugins/color.zor)
+// Parses #RRGGBB hex colors, converts RGB channels, computes luminance, and checks WCAG AA/AAA contrast.
+
+bring text
+
+open flow color_hex_val(ch: Text) -> Int {
+    flex c = str_lower(ch)
+    flex pos = str_find("0123456789abcdef", c)
+    if pos < 0 { deliver 0 }
+    deliver pos
+}
+
+open flow color_byte_to_hex(v: Int) -> Text {
+    flex x = v
+    if x < 0 { x = 0 }
+    if x > 255 { x = 255 }
+    flex tbl = "0123456789abcdef"
+    flex hi = str_slice(tbl, (x >> 4) & 15, 1)
+    flex lo = str_slice(tbl, x & 15, 1)
+    deliver str_concat(hi, lo)
+}
+
+open flow color_strip_hash(hex: Text) -> Text {
+    flex s = str_lower(str_trim(hex))
+    if starts_with(s, "#") { s = str_slice(s, 1, length(s)) }
+    deliver s
+}
+
+open flow color_pack_hex(hex: Text) -> Int {
+    flex s = color_strip_hash(hex)
+    if length(s) == 3 {
+        flex r = str_slice(s, 0, 1)
+        flex g = str_slice(s, 1, 1)
+        flex b = str_slice(s, 2, 1)
+        s = str_concat(str_concat(str_concat(r, r), str_concat(g, g)), str_concat(b, b))
+    }
+    if length(s) != 6 { deliver -1 }
+    flex r_v = color_hex_val(str_slice(s, 0, 1)) * 16 + color_hex_val(str_slice(s, 1, 1))
+    flex g_v = color_hex_val(str_slice(s, 2, 1)) * 16 + color_hex_val(str_slice(s, 3, 1))
+    flex b_v = color_hex_val(str_slice(s, 4, 1)) * 16 + color_hex_val(str_slice(s, 5, 1))
+    deliver (r_v << 16) | (g_v << 8) | b_v
+}
+
+open flow color_rgb_to_hex(r: Int, g: Int, b: Int) -> Text {
+    flex hr = color_byte_to_hex(r)
+    flex hg = color_byte_to_hex(g)
+    flex hb = color_byte_to_hex(b)
+    deliver str_concat(str_concat("#", hr), str_concat(hg, hb))
+}
+
+// Perceived luminance scaled 0..1000 (BT.709 integer weights: 2126R + 7152G + 722B)
+open flow color_luminance_milli(packed: Int) -> Int {
+    if packed < 0 { deliver 0 }
+    flex r = (packed >> 16) & 255
+    flex g = (packed >> 8) & 255
+    flex b = packed & 255
+    deliver (r * 2126 + g * 7152 + b * 722) / 2550
+}
+
+// Approximate WCAG contrast ratio scaled x100 (e.g. 450 = 4.50:1, 2100 = 21.00:1)
+open flow color_contrast_x100(fg_hex: Text, bg_hex: Text) -> Int {
+    flex l1 = color_luminance_milli(color_pack_hex(fg_hex))
+    flex l2 = color_luminance_milli(color_pack_hex(bg_hex))
+    if l2 > l1 {
+        flex tmp = l1
+        l1 = l2
+        l2 = tmp
+    }
+    deliver ((l1 + 50) * 100) / (l2 + 50)
+}
+
+open flow color_is_wcag_aa(fg_hex: Text, bg_hex: Text) -> Bool {
+    deliver color_contrast_x100(fg_hex, bg_hex) >= 450
+}

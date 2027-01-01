@@ -1,0 +1,83 @@
+// Zoren INI Configuration Parser & Serializer (plugins/ini.zor)
+// Reads and formats [section] key=value configs with comment skipping and CRLF safety.
+
+bring text
+
+open flow ini_strip_quotes(val: Text) -> Text {
+    flex s = str_trim(val)
+    flex n = length(s)
+    if n >= 2 && starts_with(s, "\"") && ends_with(s, "\"") {
+        deliver str_slice(s, 1, n - 2)
+    }
+    if n >= 2 && starts_with(s, "'") && ends_with(s, "'") {
+        deliver str_slice(s, 1, n - 2)
+    }
+    deliver s
+}
+
+open flow ini_get(doc: Text, section: Text, key: Text) -> Text {
+    flex target_sec = str_lower(str_trim(section))
+    flex target_key = str_lower(str_trim(key))
+    flex cur_sec = ""
+    flex rest = doc
+    flex i = 0
+    repeat while (i < 512) {
+        flex nl = str_find(rest, "\n")
+        flex line = rest
+        if nl >= 0 {
+            line = str_slice(rest, 0, nl)
+        }
+        line = str_trim(line)
+        if length(line) > 0 && !starts_with(line, "#") && !starts_with(line, ";") {
+            if starts_with(line, "[") && ends_with(line, "]") {
+                cur_sec = str_lower(str_trim(str_slice(line, 1, length(line) - 2)))
+            } else {
+                if constant_time_compare(cur_sec, target_sec) {
+                    flex eq = str_find(line, "=")
+                    if eq > 0 {
+                        flex k = str_lower(str_trim(str_slice(line, 0, eq)))
+                        if constant_time_compare(k, target_key) {
+                            deliver ini_strip_quotes(str_slice(line, eq + 1, length(line)))
+                        }
+                    }
+                }
+            }
+        }
+        if nl < 0 { escape }
+        rest = str_slice(rest, nl + 1, length(rest))
+        i = i + 1
+    }
+    deliver ""
+}
+
+open flow ini_get_int(doc: Text, section: Text, key: Text, fallback: Int) -> Int {
+    flex v = ini_get(doc, section, key)
+    if length(v) == 0 { deliver fallback }
+    deliver to_int(v)
+}
+
+open flow ini_get_bool(doc: Text, section: Text, key: Text, fallback: Bool) -> Bool {
+    flex v = str_lower(ini_get(doc, section, key))
+    if length(v) == 0 { deliver fallback }
+    if constant_time_compare(v, "true") || constant_time_compare(v, "1") || constant_time_compare(v, "yes") {
+        deliver true
+    }
+    if constant_time_compare(v, "false") || constant_time_compare(v, "0") || constant_time_compare(v, "no") {
+        deliver false
+    }
+    deliver fallback
+}
+
+open flow ini_has_key(doc: Text, section: Text, key: Text) -> Bool {
+    deliver length(ini_get(doc, section, key)) > 0
+}
+
+open flow ini_format_kv(key: Text, val: Text) -> Text {
+    flex k = str_trim(key)
+    flex v = val
+    if contains(k, "\r") { k = replace(k, "\r", "") }
+    if contains(k, "\n") { k = replace(k, "\n", "") }
+    if contains(v, "\r") { v = replace(v, "\r", " ") }
+    if contains(v, "\n") { v = replace(v, "\n", " ") }
+    deliver str_concat(str_concat(k, " = "), v)
+}

@@ -1,0 +1,82 @@
+// Zoren IPv6 Range Classifier & SSRF Guard Module (plugins/cidr6.zor)
+// Detects valid IPv6 syntax, loopback (::1), ULA private (fc00::/7), link-local (fe80::/10), and v4-mapped.
+
+bring text
+
+open flow ipv6_clean(addr: Text) -> Text {
+    flex s = str_lower(str_trim(addr))
+    if starts_with(s, "[") && ends_with(s, "]") {
+        s = str_slice(s, 1, length(s) - 2)
+    }
+    // Strip optional zone id (%eth0)
+    flex pct = str_find(s, "%")
+    if pct >= 0 {
+        s = str_slice(s, 0, pct)
+    }
+    deliver s
+}
+
+open flow ipv6_is_valid(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    flex n = length(s)
+    if n < 2 || n > 45 { deliver false }
+    if !contains(s, ":") { deliver false }
+    if contains(s, ":::") { deliver false }
+    if count_occurrences(s, "::") > 1 { deliver false }
+    if count_occurrences(s, ":") > 7 { deliver false }
+    flex i = 0
+    repeat while (i < n) {
+        flex ch = str_slice(s, i, 1)
+        if !contains("0123456789abcdef:.", ch) {
+            deliver false
+        }
+        i = i + 1
+    }
+    deliver true
+}
+
+open flow ipv6_is_loopback(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    if constant_time_compare(s, "::1") { deliver true }
+    if constant_time_compare(s, "0:0:0:0:0:0:0:1") { deliver true }
+    deliver false
+}
+
+open flow ipv6_is_unspecified(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    if constant_time_compare(s, "::") { deliver true }
+    if constant_time_compare(s, "0:0:0:0:0:0:0:0") { deliver true }
+    deliver false
+}
+
+open flow ipv6_is_link_local(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    if starts_with(s, "fe8") || starts_with(s, "fe9") || starts_with(s, "fea") || starts_with(s, "feb") {
+        deliver true
+    }
+    deliver false
+}
+
+open flow ipv6_is_ula_private(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    if starts_with(s, "fc") || starts_with(s, "fd") {
+        deliver true
+    }
+    deliver false
+}
+
+open flow ipv6_is_v4_mapped(addr: Text) -> Bool {
+    flex s = ipv6_clean(addr)
+    deliver starts_with(s, "::ffff:")
+}
+
+open flow ipv6_is_public(addr: Text) -> Bool {
+    if !ipv6_is_valid(addr) { deliver false }
+    if ipv6_is_loopback(addr) || ipv6_is_unspecified(addr) { deliver false }
+    if ipv6_is_link_local(addr) || ipv6_is_ula_private(addr) || ipv6_is_v4_mapped(addr) {
+        deliver false
+    }
+    flex s = ipv6_clean(addr)
+    if starts_with(s, "ff") { deliver false }
+    deliver true
+}

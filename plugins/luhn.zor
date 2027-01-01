@@ -1,0 +1,86 @@
+// Zoren Payment Card Luhn Validator & PAN Masker (plugins/luhn.zor)
+// Checks ISO/IEC 7812 Luhn checksums, detects card networks, checks expiry/CVV, and masks PANs.
+
+bring text
+
+open flow luhn_strip(num: Text) -> Text {
+    flex s = str_trim(num)
+    if contains(s, " ") { s = replace(s, " ", "") }
+    if contains(s, "-") { s = replace(s, "-", "") }
+    deliver s
+}
+
+open flow luhn_is_digits(s: Text) -> Bool {
+    flex n = length(s)
+    if n == 0 { deliver false }
+    flex i = 0
+    repeat while (i < n) {
+        flex ch = str_slice(s, i, 1)
+        if !contains("0123456789", ch) { deliver false }
+        i = i + 1
+    }
+    deliver true
+}
+
+open flow luhn_is_valid(raw: Text) -> Bool {
+    flex s = luhn_strip(raw)
+    flex n = length(s)
+    if n < 12 || n > 19 || !luhn_is_digits(s) { deliver false }
+    flex sum = 0
+    flex dbl = false
+    flex i = n - 1
+    repeat while (i >= 0) {
+        flex d = to_int(str_slice(s, i, 1))
+        if dbl {
+            d = d * 2
+            if d > 9 { d = d - 9 }
+        }
+        sum = sum + d
+        if dbl {
+            dbl = false
+        } else {
+            dbl = true
+        }
+        i = i - 1
+    }
+    deliver (sum % 10) == 0
+}
+
+open flow card_network(raw: Text) -> Text {
+    flex s = luhn_strip(raw)
+    if !luhn_is_digits(s) || length(s) < 12 { deliver "unknown" }
+    if starts_with(s, "4") { deliver "visa" }
+    if starts_with(s, "34") || starts_with(s, "37") { deliver "amex" }
+    if starts_with(s, "60") || starts_with(s, "65") || starts_with(s, "81") || starts_with(s, "82") {
+        deliver "rupay"
+    }
+    flex p2 = to_int(str_slice(s, 0, 2))
+    if p2 >= 51 && p2 <= 55 { deliver "mastercard" }
+    flex p4 = to_int(str_slice(s, 0, 4))
+    if p4 >= 2221 && p4 <= 2720 { deliver "mastercard" }
+    if starts_with(s, "6011") { deliver "discover" }
+    deliver "unknown"
+}
+
+open flow card_mask(raw: Text) -> Text {
+    flex s = luhn_strip(raw)
+    flex n = length(s)
+    if n < 8 { deliver "****" }
+    deliver str_concat("**** **** **** ", str_slice(s, n - 4, 4))
+}
+
+open flow card_cvv_valid(cvv: Text, network: Text) -> Bool {
+    flex s = str_trim(cvv)
+    if !luhn_is_digits(s) { deliver false }
+    if constant_time_compare(str_lower(network), "amex") {
+        deliver length(s) == 4
+    }
+    deliver length(s) == 3
+}
+
+open flow card_expiry_valid(month: Int, year: Int, now_month: Int, now_year: Int) -> Bool {
+    if month < 1 || month > 12 { deliver false }
+    if year < now_year { deliver false }
+    if year == now_year && month < now_month { deliver false }
+    deliver true
+}

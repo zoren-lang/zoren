@@ -1,0 +1,74 @@
+// Zoren Extended UUID Validator, Normalizer & Deterministic ID Module (plugins/uuidx.zor)
+// Validates UUID format, extracts version, normalizes/compacts, detects nil, and derives IDs.
+
+bring text
+bring crypto
+
+open flow uuid_is_hex_str(s: Text) -> Bool {
+    flex n = length(s)
+    flex i = 0
+    repeat while (i < n) {
+        flex ch = str_lower(str_slice(s, i, 1))
+        if !contains("0123456789abcdef", ch) {
+            deliver false
+        }
+        i = i + 1
+    }
+    deliver true
+}
+
+open flow uuid_compact(u: Text) -> Text {
+    flex s = str_lower(str_trim(u))
+    if contains(s, "-") { s = replace(s, "-", "") }
+    deliver s
+}
+
+open flow uuid_is_valid(u: Text) -> Bool {
+    flex s = str_lower(str_trim(u))
+    if length(s) != 36 { deliver false }
+    if !constant_time_compare(str_slice(s, 8, 1), "-") { deliver false }
+    if !constant_time_compare(str_slice(s, 13, 1), "-") { deliver false }
+    if !constant_time_compare(str_slice(s, 18, 1), "-") { deliver false }
+    if !constant_time_compare(str_slice(s, 23, 1), "-") { deliver false }
+    flex c = uuid_compact(s)
+    if length(c) != 32 { deliver false }
+    deliver uuid_is_hex_str(c)
+}
+
+open flow uuid_version(u: Text) -> Int {
+    if !uuid_is_valid(u) { deliver 0 }
+    flex s = str_lower(str_trim(u))
+    flex vch = str_slice(s, 14, 1)
+    if !contains("12345678", vch) { deliver 0 }
+    deliver to_int(vch)
+}
+
+open flow uuid_is_nil(u: Text) -> Bool {
+    deliver constant_time_compare(uuid_compact(u), "00000000000000000000000000000000")
+}
+
+open flow uuid_format_canonical(compact_hex: Text) -> Text {
+    flex c = str_lower(str_trim(compact_hex))
+    if length(c) != 32 || !uuid_is_hex_str(c) { deliver "" }
+    flex p1 = str_slice(c, 0, 8)
+    flex p2 = str_slice(c, 8, 4)
+    flex p3 = str_slice(c, 12, 4)
+    flex p4 = str_slice(c, 16, 4)
+    flex p5 = str_slice(c, 20, 12)
+    flex left = str_concat(str_concat(p1, "-"), str_concat(p2, "-"))
+    flex right = str_concat(str_concat(p3, "-"), str_concat(p4, "-"))
+    deliver str_concat(str_concat(left, right), p5)
+}
+
+// Deterministic RFC-4122-shaped v5-style UUID derived from SHA-256(namespace + ":" + name)
+open flow uuid_from_name(ns: Text, name: Text) -> Text {
+    flex h = sha256_hex(str_concat(str_concat(ns, ":"), name))
+    flex p1 = str_slice(h, 0, 8)
+    flex p2 = str_slice(h, 8, 4)
+    flex p3 = str_concat("5", str_slice(h, 13, 3))
+    flex p4 = str_concat("8", str_slice(h, 17, 3))
+    flex p5 = str_slice(h, 20, 12)
+    flex left = str_concat(str_concat(p1, "-"), str_concat(p2, "-"))
+    flex right = str_concat(str_concat(p3, "-"), str_concat(p4, "-"))
+    deliver str_concat(str_concat(left, right), p5)
+}

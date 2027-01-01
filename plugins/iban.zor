@@ -1,0 +1,66 @@
+// Zoren IBAN Validator, Normalizer & Masker (plugins/iban.zor)
+// Validates international bank account numbers using ISO 13616 mod-97 checksums.
+
+bring text
+
+open flow iban_normalize(raw: Text) -> Text {
+    flex s = str_upper(str_trim(raw))
+    if contains(s, " ") { s = replace(s, " ", "") }
+    if contains(s, "-") { s = replace(s, "-", "") }
+    deliver s
+}
+
+open flow iban_char_digit_val(ch: Text) -> Int {
+    if contains("0123456789", ch) { deliver to_int(ch) }
+    flex letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    flex pos = str_find(letters, ch)
+    if pos >= 0 { deliver 10 + pos }
+    deliver -1
+}
+
+open flow iban_country(raw: Text) -> Text {
+    flex s = iban_normalize(raw)
+    if length(s) < 2 { deliver "" }
+    deliver str_slice(s, 0, 2)
+}
+
+open flow iban_is_valid(raw: Text) -> Bool {
+    flex s = iban_normalize(raw)
+    flex n = length(s)
+    if n < 15 || n > 34 { deliver false }
+    flex c0 = str_slice(s, 0, 1)
+    flex c1 = str_slice(s, 1, 1)
+    if !contains("ABCDEFGHIJKLMNOPQRSTUVWXYZ", c0) || !contains("ABCDEFGHIJKLMNOPQRSTUVWXYZ", c1) {
+        deliver false
+    }
+    flex d0 = str_slice(s, 2, 1)
+    flex d1 = str_slice(s, 3, 1)
+    if !contains("0123456789", d0) || !contains("0123456789", d1) {
+        deliver false
+    }
+    // Rearrange: move first 4 chars to end and compute mod 97 iteratively (zero bigint overflow!)
+    flex rearr = str_concat(str_slice(s, 4, n - 4), str_slice(s, 0, 4))
+    flex rem = 0
+    flex i = 0
+    repeat while (i < n) {
+        flex ch = str_slice(rearr, i, 1)
+        flex v = iban_char_digit_val(ch)
+        if v < 0 { deliver false }
+        if v >= 10 {
+            rem = (rem * 100 + v) % 97
+        } else {
+            rem = (rem * 10 + v) % 97
+        }
+        i = i + 1
+    }
+    deliver rem == 1
+}
+
+open flow iban_mask(raw: Text) -> Text {
+    flex s = iban_normalize(raw)
+    flex n = length(s)
+    if n < 8 { deliver "****" }
+    flex head = str_slice(s, 0, 4)
+    flex tail = str_slice(s, n - 4, 4)
+    deliver str_concat(str_concat(head, "****"), tail)
+}

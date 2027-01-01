@@ -1,0 +1,54 @@
+// Zoren HTTP User-Agent Classifier & Bot Detector (plugins/ua.zor)
+// Detects browser, OS, mobile/desktop form factor, CLI tools, and common bots/scanners.
+
+bring text
+
+open flow ua_is_bot(ua: Text) -> Bool {
+    flex s = str_lower(ua)
+    if contains(s, "bot") || contains(s, "crawl") || contains(s, "spider") { deliver true }
+    if contains(s, "sqlmap") || contains(s, "nikto") || contains(s, "nmap") || contains(s, "masscan") {
+        deliver true
+    }
+    if contains(s, "curl/") || contains(s, "wget/") || contains(s, "python-requests") || contains(s, "go-http-client") {
+        deliver true
+    }
+    if contains(s, "headlesschrome") || contains(s, "phantomjs") || contains(s, "scrapy") {
+        deliver true
+    }
+    deliver false
+}
+
+open flow ua_is_mobile(ua: Text) -> Bool {
+    flex s = str_lower(ua)
+    if contains(s, "mobile") || contains(s, "android") || contains(s, "iphone") || contains(s, "ipad") {
+        deliver true
+    }
+    deliver false
+}
+
+open flow ua_browser(ua: Text) -> Text {
+    flex s = str_lower(ua)
+    if contains(s, "edg/") { deliver "edge" }
+    if contains(s, "opr/") || contains(s, "opera") { deliver "opera" }
+    if contains(s, "firefox/") { deliver "firefox" }
+    if contains(s, "chrome/") || contains(s, "crios/") { deliver "chrome" }
+    if contains(s, "safari/") { deliver "safari" }
+    if contains(s, "curl/") { deliver "curl" }
+    deliver "other"
+}
+
+open flow ua_os(ua: Text) -> Text {
+    flex s = str_lower(ua)
+    if contains(s, "android") { deliver "android" }
+    if contains(s, "iphone") || contains(s, "ipad") || contains(s, "ios") { deliver "ios" }
+    if contains(s, "windows") { deliver "windows" }
+    if contains(s, "mac os x") || contains(s, "macintosh") { deliver "macos" }
+    if contains(s, "linux") { deliver "linux" }
+    deliver "other"
+}
+
+open flow ua_device(ua: Text) -> Text {
+    if ua_is_bot(ua) { deliver "bot" }
+    if ua_is_mobile(ua) { deliver "mobile" }
+    deliver "desktop"
+}
