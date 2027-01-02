@@ -1,0 +1,120 @@
+# zoren4ai
+
+> An AI-agent-only, resource-bounded systems/3D/AI kernel language (`.z4` v0.3/v0.4) targeting AArch64 (`asimd`, `fphp`, `asimdhp`, `asimddp` / `SDOT`+`UDOT`; NO `bf16`/`i8mm`/`sve`). Zero human-ergonomics bloat, zero heap allocations during execution, independent 6-invariant workspace certificates (`.z4cert.json`), and verified real-silicon performance against `anomalyco/blood v0.0.30`.
+
+## Quick Start for AI Agents (ChatGPT / Claude / Gemini / Cursor)
+- Full spec: https://zoren-lang.github.io/zoren4ai/SPEC.md
+- Public C11 ABI v1: https://zoren-lang.github.io/zoren4ai/z4_abi.h
+- Landing page & interactive prompt: https://zoren-lang.github.io/zoren4ai/
+- Examples:
+  - Voxel intersection (`512^3`, 32 MiB, 0 B workspace): https://zoren-lang.github.io/zoren4ai/examples/voxel.z4
+  - Grouped Q4xQ8 GEMV (`8192x8192`, 36 MiB vs 256 MiB FP32): https://zoren-lang.github.io/zoren4ai/examples/gemv_q4_q8.z4
+  - Streaming attention (`seq=4096, d=64`, 1,680 B / 16 KiB scratch): https://zoren-lang.github.io/zoren4ai/examples/attention_f32.z4
+- Verified reports:
+  - https://zoren-lang.github.io/zoren4ai/results/RESULTS_V03.md
+  - https://zoren-lang.github.io/zoren4ai/results/RESULTS_BLOOD_H2H.md
+  - https://zoren-lang.github.io/zoren4ai/results/RESULTS_V04.md
+
+## Strict Rules for Generating Valid `.z4` v0.3 Code
+1. Pure ASCII S-expression ANF starting with `(z4 3 ...)`.
+2. No human syntax, no semicolons, no braces, no operator precedence, no recursion, no heap allocation, no mutable variables, no global `-ffast-math`.
+3. Top-level forms inside `(z4 3 ...)`:
+   - `(layout NAME TYPE)`
+   - `(kernel NAME (inputs ...) (outputs ...) (contract ...) (prepare ...) (execute ...))`
+4. Every binding uses a unique `%id` inside its kernel. No forward references.
+5. Exact contract format (all 6 clauses required in order):
+   `(contract (workspace BYTES) (heap 0) (stack BYTES) (threads 1) (numeric MODE) (requires FEATURE...))`
+   - `MODE`: `strict` | `contract_fma` | `(approx ATOL RTOL)`
+   - `FEATURE`: subset of `neon`, `fp16`, `dotprod`
+   - `fma` is forbidden in `strict` mode.
+6. Types:
+   - Scalars: `u8`, `u16`, `u32`, `u64`, `i8`, `i16`, `i32`, `i64`, `f16`, `f32`, `f64`, `index`
+   - Aggregates: `(span ro|wo|rw TYPE COUNT)`, `(blkq i4|i8 GROUP f16)`, `(bitmap BITS)`, `(vbrick EDGE)`
+7. Statements inside `(prepare ...)` and `(execute ...)`:
+   - `(let %id TYPE (OPCODE ARG...))`
+   - `(store %dst INDEX VAL)`
+   - `(scratch %id SCALAR COUNT)`  ; prepare scratch cannot escape to execute
+   - `(for %res %i LO HI STEP (carry %acc TYPE INIT) BODY... (yield NEXT))`  ; `STEP > 0`, exactly 1 carry
+   - Final line of `(execute ...)` must be empty `(yield)`.
+8. Closed opcodes:
+   - Arithmetic / logic: `add`, `sub`, `mul`, `fma`, `max`, `min`, `div`, `and`, `popcount`, `exp`, `exp2`
+   - Memory: `load`
+   - Verified kernels: `bitmap_and_count`, `dot_q4_q8_32`, `attention_f32`
+9. Certificate honesty: `.z4cert.json` proves `workspace_cap`, simultaneous live `lower_bound` (`L`), 64B-aligned `upper_bound` (`U`), alignment, and non-overlap. It does NOT prove process peak RSS (`VmHWM`) — measure RSS and speed separately.
+
+## Canonical Example — Exact Voxel Bitmap Intersection
+```lisp
+(z4 3
+  (kernel voxel_intersection
+    (inputs
+      (%a (span ro u8 16777216))
+      (%b (span ro u8 16777216)))
+    (outputs
+      (%result (span wo u64 1)))
+    (contract
+      (workspace 0)
+      (heap 0)
+      (stack 4096)
+      (threads 1)
+      (numeric strict)
+      (requires neon))
+    (prepare
+      (yield))
+    (execute
+      (let %count u64 (bitmap_and_count %a %b))
+      (store %result 0 %count)
+      (yield))))
+```
+
+## Canonical Example — Streaming Attention (`U=1680 B / 16384 B`)
+```lisp
+(z4 3
+  (kernel attention_f32
+    (inputs
+      (%q (span ro f32 262144))
+      (%k (span ro f32 262144))
+      (%v (span ro f32 262144)))
+    (outputs
+      (%out (span wo f32 262144)))
+    (contract
+      (workspace 16384)
+      (heap 0)
+      (stack 4096)
+      (threads 1)
+      (numeric (approx 0.00002 0.0002))
+      (requires neon))
+    (prepare
+      (yield))
+    (execute
+      (scratch %tile_scores f32 128)
+      (scratch %tile_out f32 256)
+      (scratch %row_max f32 4)
+      (scratch %row_sum f32 4)
+      (scratch %row_alpha f32 4)
+      (let %ok index (attention_f32 %q %k %v %out %tile_scores %tile_out %row_max %row_sum %row_alpha))
+      (yield))))
+```
+
+## Verified Silicon Results (Unisoc ums9230T, AArch64, Cortex-A75/A55)
+- Voxel AND `512^3` (`32 MiB`, exact checksum `33557073`) vs `anomalyco/blood v0.0.30` (`--release --opt 3 --lto=thin`, paired ABBA/BAAB):
+  - Cortex-A75 (CPU 6, n=15): `3.872 ms` median vs Blood `3.973 ms` best-of-15 -> **1.058x** paired speedup (95% CI `[1.012x, 1.193x]`, Gate G10 WIN)
+  - Cortex-A55 (CPU 0, n=7): `6.263 ms` median vs Blood `8.234 ms` best-of-15 -> **1.314x** paired speedup (95% CI `[1.285x, 1.331x]`, Gate G10 WIN)
+  - vs `256 MiB` naive byte-per-voxel (`61.449 ms`): **17.07x faster**, `VmHWM: 35,332 kB` vs `297,336 kB`
+- Q4xQ8 `SDOT` GEMV `8192x8192` (`36 MiB` vs `256 MiB` FP32 = **7.11x** smaller weights):
+  - 1-core A75 (v2 `vpaddq_s32` + `vcvt_f32_f16`): `15.637 ms` (`2.41 GB/s`), `max|E_kernel|=3.34e-6`, **6.71x** faster than naive FP32 (`104.915 ms`)
+  - 2-core A75 persistent pool (CPUs 6+7): `8.465 ms` (`4.46 GB/s`), **1.85x** scaling, **12.39x** faster than naive FP32
+- Streaming Attention `seq=4096, d=64, FP32` (v2 gather-free NEON `exp2` poly, 0 `expf` calls):
+  - 1-core A75: `637.85 ms` (`6.73 GFLOP/s`), `1.55x` faster than v1 (`990.01 ms`), `max_err=1.84e-8` vs FP64 oracle, `3,200 B` scratch / `16,384 B` cap (v1 `VmHWM: 6,776 kB`)
+- 3D Spatial Core (v0.4, ASan+UBSan clean):
+  - `oct_norm16`: `2 B` (`6.00x` vs `12 B`), `max_err=0.941 deg` (50k sphere)
+  - `mlet<64v,128t>`: `792 B` (`3.88x` vs `3,072 B`), `max_err=0.522 mm` (1m cube)
+  - `qbvh8` (80 B independent-frame, 4,096 prims): `46,800 B` vs `131,040 B` binary (`2.80x` smaller), **FN=0** (5k brute-force rays), `0.53 M rays/s`
+  - `vbrick<8>`: `64 B` exact, safe `ctz(0)=64`
+  - `batch_pool` 64-bit chunk-epoch handle: `4,096 B` epoch meta / 1M items (**2,048x** smaller than 8 B per-object headers)
+  - `plane<i4>` progressive top-16: exact `16/16` parity, **54.39%** LSB planes skipped (`1.32x` less ideal traffic)
+
+## Local CLI Verification Commands (when tools are connected)
+- `z4c check <file.z4> --json`
+- `z4c inspect <file.z4>`
+- `z4c cert <file.z4> -o <out.z4cert.json>`
+- `z4verify <out.z4cert.json>`

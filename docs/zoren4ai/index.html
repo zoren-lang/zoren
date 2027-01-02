@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>zoren4ai — AI-Agent Kernel Language (AArch64 · NEON · Verified Workspace)</title>
+  <meta name="description" content="zoren4ai (.z4 v0.3/v0.4) is an AI-agent-only, resource-bounded systems/3D/AI kernel language with independent workspace certificates, zero-copy C ABI, and verified AArch64 benchmarks vs Blood v0.0.30." />
+  <style>
+    :root {
+      --bg:#08090B; --bg2:#0E1013; --surface:#15171B; --text:#F5F5F7;
+      --muted:#A1A1AA; --amber:#FFAB36; --hi:#FFD18A; --ok:#54D6A0;
+      --border:rgba(255,255,255,0.09); --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,monospace;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; font-family:Inter,system-ui,-apple-system,sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.6;
+    }
+    .wrap { max-width:980px; margin:0 auto; padding:48px 20px 80px; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+    .brand { font-weight:700; letter-spacing:-0.02em; font-size:18px; color:var(--text); text-decoration:none; }
+    .brand span { color:var(--amber); }
+    nav a { color:var(--muted); text-decoration:none; font-size:14px; margin-left:16px; }
+    nav a:hover { color:var(--amber); }
+    .pill { display:inline-block; font-family:var(--mono); font-size:12px; color:var(--ok); border:1px solid rgba(84,214,160,0.35); padding:4px 10px; border-radius:999px; margin-top:32px; }
+    h1 { font-size:clamp(34px,6vw,58px); line-height:1.06; letter-spacing:-0.035em; margin:14px 0 16px; }
+    .lead { font-size:clamp(16px,2.4vw,19px); color:var(--muted); max-width:720px; margin:0 0 28px; }
+    .btns { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:44px; }
+    .btn {
+      display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:8px;
+      font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid var(--border);
+      background:var(--surface); color:var(--text); transition:border-color .15s,transform .15s;
+    }
+    .btn.primary { background:var(--amber); color:#111; border-color:var(--amber); }
+    .btn:hover { border-color:var(--amber); transform:translateY(-1px); }
+    h2 { font-size:24px; letter-spacing:-0.02em; margin:48px 0 12px; }
+    p { color:var(--muted); margin:0 0 16px; }
+    code, pre { font-family:var(--mono); font-size:13px; }
+    pre {
+      background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+      padding:16px; overflow-x:auto; color:#E4E4E7; line-height:1.5; margin:12px 0;
+    }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--bg2); }
+    table { width:100%; border-collapse:collapse; font-size:14px; min-width:600px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); }
+    th { color:var(--hi); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+    tr:last-child td { border-bottom:none; }
+    .win { color:var(--ok); font-weight:600; font-family:var(--mono); }
+    .num { font-family:var(--mono); }
+    .prompt-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    footer a { color:var(--amber); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">zoren<span>4ai</span></a>
+      <nav>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./SPEC.md">SPEC</a>
+        <a href="./z4_abi.h">C ABI</a>
+        <a href="../">Zoren v4.7.5</a>
+      </nav>
+    </header>
+
+    <div class="pill">v0.4 · AArch64 NEON / SDOT / UDOT · Gate G10 Verified</div>
+    <h1>A kernel language built<br />only for AI agents.</h1>
+    <p class="lead">
+      <code>zoren4ai</code> trades human syntax for strict S-expression ANF, explicit data layouts,
+      zero-allocation execution, and an independent 6-invariant workspace verifier — beating
+      <code>anomalyco/blood v0.0.30</code> in paired ABBA/BAAB tests on real AArch64 silicon.
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="./llms.txt">Open llms.txt (for ChatGPT) →</a>
+      <a class="btn" href="./SPEC.md">Read SPEC.md</a>
+      <a class="btn" href="./z4_abi.h">z4_abi.h</a>
+      <a class="btn" href="https://github.com/zoren-lang/zoren">GitHub</a>
+    </div>
+
+    <h2>Use it in ChatGPT in 1 command</h2>
+    <p>Paste this into ChatGPT (or upload <code>llms.txt</code> to a Custom GPT / Project):</p>
+    <div class="prompt-head">
+      <code>https://zoren-lang.github.io/zoren4ai/llms.txt</code>
+      <button class="btn" id="copyBtn" type="button">Copy ChatGPT Prompt</button>
+    </div>
+    <pre id="prompt">Read https://zoren-lang.github.io/zoren4ai/llms.txt and write a valid zoren4ai (.z4 v0.3) kernel.
+Rules: pure ASCII S-expression ANF starting with (z4 3 ...), unique %id bindings,
+explicit (contract (workspace N) (heap 0) (stack S) (threads 1) (numeric MODE) (requires ...)),
+closed opcodes only, no recursion, no heap, no -ffast-math.
+Output the complete .z4 file plus exact workspace lower bound L and 64B-aligned upper bound U.
+
+Task: [Describe the AI, 3D, or systems kernel you want to build]</pre>
+
+    <h2>Verified Benchmarks (Unisoc ums9230T · Cortex-A75 / A55)</h2>
+    <p>All numbers measured directly on hardware. No fabricated projections. Full logs in
+      <a style="color:var(--amber)" href="./results/RESULTS_BLOOD_H2H.md">RESULTS_BLOOD_H2H.md</a> &amp;
+      <a style="color:var(--amber)" href="./results/RESULTS_V03.md">RESULTS_V03.md</a>.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Workload</th><th>Core</th><th>zoren4ai v0.3</th><th>Baseline</th><th>Measured Result</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Voxel AND 512³ (32 MiB)</td>
+            <td>A75 (CPU 6, n=15 ABBA)</td>
+            <td class="num">3.872 ms median</td>
+            <td class="num">Blood v0.0.30: 3.973 ms best</td>
+            <td class="win">1.058x · CI [1.012x, 1.193x]</td>
+          </tr>
+          <tr>
+            <td>Voxel AND 512³ (32 MiB)</td>
+            <td>A55 (CPU 0, n=7 ABBA)</td>
+            <td class="num">6.263 ms median</td>
+            <td class="num">Blood v0.0.30: 8.234 ms best</td>
+            <td class="win">1.314x · CI [1.285x, 1.331x]</td>
+          </tr>
+          <tr>
+            <td>Voxel AND vs Naive (256 MiB)</td>
+            <td>A75 (CPU 6)</td>
+            <td class="num">3.587 ms (VmHWM 35 MB)</td>
+            <td class="num">Naive byte: 61.449 ms (297 MB)</td>
+            <td class="win">17.07x faster · 8x less input</td>
+          </tr>
+          <tr>
+            <td>Q4×Q8 GEMV 8192×8192 (36 MiB)</td>
+            <td>2c A75 (6+7 pool)</td>
+            <td class="num">8.465 ms (4.46 GB/s)</td>
+            <td class="num">FP32 naive: 104.915 ms (256 MiB)</td>
+            <td class="win">12.39x faster · 7.11x smaller</td>
+          </tr>
+          <tr>
+            <td>Streaming Attention 4096×64</td>
+            <td>1c A75 (CPU 6)</td>
+            <td class="num">637.85 ms (6.73 GFLOP/s)</td>
+            <td class="num">v1 expf: 990.01 ms (68 MiB scores)</td>
+            <td class="win">1.55x · 3,200 B scratch (16.93x)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3D Spatial &amp; Memory Subsystems (v0.4, ASan+UBSan Clean)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Primitive</th><th>Size</th><th>vs Naive</th><th>Verified Property</th></tr></thead>
+        <tbody>
+          <tr><td><code>oct_norm16</code></td><td class="num">2 B</td><td class="win">6.00x</td><td>0.941° max error (50k Fibonacci sphere)</td></tr>
+          <tr><td><code>mlet&lt;64v,128t&gt;</code></td><td class="num">792 B</td><td class="win">3.88x</td><td>0.522 mm max error (1 m cube)</td></tr>
+          <tr><td><code>qbvh8</code> (indep-frame)</td><td class="num">80 B / node</td><td class="win">2.80x</td><td>4,096 prims · FN = 0 (5k brute-force rays)</td></tr>
+          <tr><td><code>vbrick&lt;8&gt;</code></td><td class="num">64 B exact</td><td class="win">1 cache line</td><td>Safe <code>ctz(0) = 64</code></td></tr>
+          <tr><td><code>batch_pool</code> (64b epoch)</td><td class="num">4 KB / 1M items</td><td class="win">2,048x</td><td>Pin windows · retires at UINT32_MAX</td></tr>
+          <tr><td><code>plane&lt;i4&gt;</code> top-16</td><td class="num">436.8 KiB read</td><td class="win">1.32x traffic</td><td>Exact 16/16 parity · 54.39% LSB pruned</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Examples</h2>
+    <p>
+      <a style="color:var(--amber)" href="./examples/voxel.z4">voxel.z4</a> ·
+      <a style="color:var(--amber)" href="./examples/gemv_q4_q8.z4">gemv_q4_q8.z4</a> ·
+      <a style="color:var(--amber)" href="./examples/attention_f32.z4">attention_f32.z4</a> ·
+      <a style="color:var(--amber)" href="./results/RESULTS_V04.md">RESULTS_V04.md</a>
+    </p>
+
+    <footer>
+      <span>zoren4ai · Companion AI-agent kernel language to <a href="../">Zoren v4.7.5</a></span>
+      <span>Public spec &amp; ABI only · Built for LLMs &amp; autonomous optimizers</span>
+    </footer>
+  </div>
+  <script>
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('copyBtn');
+      await navigator.clipboard.writeText(document.getElementById('prompt').textContent);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+(z4 3
+  (kernel attention_f32
+    (inputs
+      (%q (span ro f32 262144))
+      (%k (span ro f32 262144))
+      (%v (span ro f32 262144)))
+    (outputs
+      (%out (span wo f32 262144)))
+    (contract
+      (workspace 16384)
+      (heap 0)
+      (stack 4096)
+      (threads 1)
+      (numeric (approx 0.00002 0.0002))
+      (requires neon))
+    (prepare
+      (yield))
+    (execute
+      (scratch %tile_scores f32 128)
+      (scratch %tile_out f32 256)
+      (scratch %row_max f32 4)
+      (scratch %row_sum f32 4)
+      (scratch %row_alpha f32 4)
+      (let %ok index (attention_f32 %q %k %v %out %tile_scores %tile_out %row_max %row_sum %row_alpha))
+      (yield))))

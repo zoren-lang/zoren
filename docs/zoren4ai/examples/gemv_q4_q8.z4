@@ -1,0 +1,32 @@
+(z4 3
+  (layout q4b (blkq i4 32 f16))
+  (layout q8b (blkq i8 32 f16))
+  (kernel q4_gemv
+    (inputs
+      (%w (span ro q4b 2097152))
+      (%x (span ro q8b 256)))
+    (outputs
+      (%y (span wo f32 8192)))
+    (contract
+      (workspace 0)
+      (heap 0)
+      (stack 4096)
+      (threads 1)
+      (numeric contract_fma)
+      (requires neon fp16 dotprod))
+    (prepare
+      (yield))
+    (execute
+      (for %done %r 0 8192 1
+        (carry %rows index 0)
+        (let %base index (mul %r 256))
+        (for %sum %b 0 256 1
+          (carry %acc f32 0.0)
+          (let %wi index (add %base %b))
+          (let %d f32 (dot_q4_q8_32 %w %wi %x %b))
+          (let %next f32 (add %acc %d))
+          (yield %next))
+        (store %y %r %sum)
+        (let %n index (add %rows 1))
+        (yield %n))
+      (yield))))
