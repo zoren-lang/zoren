@@ -56,3 +56,16 @@ open flow cmd_raw(client: Int, args_json: Text) -> Text {
 open flow last_error(client: Int) -> Text {
     deliver redis_last_error(client)
 }
+
+// Pub/Sub subscriber helpers for multi-node SSE fan-out across workers
+open flow subscribe(client: Int, channel: Text) -> Int {
+    deliver redis_subscribe(client, channel)
+}
+
+open flow unsubscribe(client: Int, channel: Text) -> Int {
+    deliver redis_unsubscribe(client, channel)
+}
+
+open flow poll_message(client: Int, timeout_ms: Int) -> Text {
+    deliver redis_poll_message(client, timeout_ms)
+}

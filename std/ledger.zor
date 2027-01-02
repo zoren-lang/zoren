@@ -1,0 +1,25 @@
+// Zoren Double-Entry Immutable Ledger Module (std/ledger.zor)
+// Append-only SQLite WAL ledger with SQL triggers blocking UPDATE/DELETE,
+// exact SUM(debit_minor) == SUM(credit_minor) invariant, and monotonic state transitions.
+
+open flow init(db: Int) -> Int {
+    deliver ledger_init(db)
+}
+
+// Returns 1 = posted, 0 = duplicate tx_id ignored, <0 = error
+open flow post_transfer(db: Int, tx_id: Text, debit_acct: Text, credit_acct: Text, amount_minor: Int, currency: Text, memo: Text, now_ms: Int) -> Int {
+    deliver ledger_post_transfer(db, tx_id, debit_acct, credit_acct, amount_minor, currency, memo, now_ms)
+}
+
+open flow balance_minor(db: Int, account: Text) -> Int {
+    deliver ledger_balance_minor(db, account)
+}
+
+open flow verify_balanced(db: Int) -> Bool {
+    deliver ledger_verify_balanced(db)
+}
+
+// Allowed transitions: pending->submitted, submitted->paid, pending->paid, paid->reversed
+open flow transition_state(db: Int, tx_id: Text, from_state: Text, to_state: Text, now_ms: Int) -> Int {
+    deliver ledger_transition_state(db, tx_id, from_state, to_state, now_ms)
+}

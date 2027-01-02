@@ -65,6 +65,11 @@ open flow ring_kid(envelope: Text) -> Text {
     deliver aes256_gcm_envelope_kid(envelope)
 }
 
+// AWS S3 / Cloudflare R2 SigV4 presigned PUT URL (pass "" for current UTC timestamp)
+open flow presign_put(endpoint_host: Text, bucket: Text, object_key: Text, region: Text, access_key: Text, secret_key: Text, expires_sec: Int, amz_date_iso8601: Text) -> Text {
+    deliver s3_presign_put(endpoint_host, bucket, object_key, region, access_key, secret_key, expires_sec, amz_date_iso8601)
+}
+
 // ----------------------------------------------------------------------------
 // Hardware Memory Zeroization & Anti-Tampering Defenses
 // ----------------------------------------------------------------------------
