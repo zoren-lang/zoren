@@ -124,8 +124,10 @@
   - `mlet_hq<64v,128t>`: `984 B` (`3.12x` vs `3,072 B` AoS) — studio-grade detail under 1 KiB
   - Exact Moller-Trumbore ray-triangle hit (`t, u, v`) + smooth SDF primitives (`sphere`, `torus`, `round_box`, `smin`) at `0 B` persistent mesh RAM (`640x400` glossy render w/ soft shadows in `171.7 ms` 1c A75)
 
-## Local CLI Verification Commands (when tools are connected)
-- `z4c check <file.z4> --json`
+## Local CLI Verification Commands (v0.6 JSON v2 Diagnostics)
+- `z4c check <file.z4> --json`  (returns unified `{version:2, ok, source_hash, summary, kernels, diagnostics}`)
 - `z4c inspect <file.z4>`
 - `z4c cert <file.z4> -o <out.z4cert.json>`
 - `z4verify <out.z4cert.json>`
+- v0.6 Analyzer checks: alpha-normalized Merkle `z4-sem-v2` hashing, checked `i128` intervals + affine carry bounds, `E_DUP_KERNEL`, `E_OVERFLOW`/`W_MAY_OVERFLOW`, `E_DIV_ZERO`, `W_MAY_OOB`, `W_FP_RANGE`, `E_ALIAS`, `E_UNINIT`, `W_DEAD_STORE`, `H_DUP_KERNEL`, `H_DUP_LAYOUT`, `H_CSE`, `H_FUSE_BITMAP`, `H_REDUNDANT_SCRATCH`, `E_BUDGET`/`H_SPLIT`, `W_FRAGMENTATION`, and Damerau-Levenshtein typo suggestions.
+- Report: https://zoren-lang.github.io/zoren4ai/results/RESULTS_V06.md
