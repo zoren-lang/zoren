@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>zoren4ai — Live Real-Silicon Visual Test</title>
+<style>
+  :root { --bg:#08090B; --card:#111317; --border:rgba(255,255,255,0.1); --text:#F5F5F7; --muted:#A1A1AA; --amber:#FFAB36; --green:#54D6A0; --red:#F87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; padding:24px 16px 48px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.03em; }
+  h1 span { color:var(--amber); }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .card h2 { font-size:16px; margin:0 0 4px; }
+  .meta { font-size:12px; color:var(--muted); margin:0 0 12px; font-family:ui-monospace,monospace; }
+  img { width:100%; height:auto; border-radius:10px; border:1px solid var(--border); display:block; background:#000; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin-top:10px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .stat { background:#0b0d10; border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .stat .k { font-size:11px; color:var(--muted); }
+  .stat .v { font-size:16px; font-weight:700; font-family:ui-monospace,monospace; color:var(--green); }
+  .bars { margin-top:18px; }
+  .bar-row { margin:10px 0; }
+  .bar-lbl { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+  .track { height:10px; background:#0b0d10; border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+  .fill { height:100%; border-radius:999px; background:var(--amber); }
+  .fill.green { background:var(--green); }
+  .fill.muted { background:#52525b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>zoren<span>4ai</span> — Real-Silicon Visual Test</h1>
+  <p class="sub">Every pixel below was rendered directly by compiled C11/NEON <code>zoren4ai</code> kernels on Unisoc ums9230T (Cortex-A75, CPU 6). Zero mock data.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>1. ChatGPT's <code>mask_stats.z4</code> (1024×1024)</h2>
+      <p class="meta">VERIFIED (L=0 B, U=0 B) · UDOT ran in 86.1 µs</p>
+      <img alt="Segmentation mask overlay" src="data:image/png;base64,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" />
+      <div class="legend">
+        <span><i class="dot" style="background:#54D6A0"></i>Intersection (205,554)</span>
+        <span><i class="dot" style="background:#FFAB36"></i>Missed (59,698 total diff)</span>
+        <span><i class="dot" style="background:#F87171"></i>False Pos</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">IoU</div><div class="v">0.7749</div></div>
+        <div class="stat"><div class="k">Dice</div><div class="v">0.8732</div></div>
+        <div class="stat"><div class="k">Time</div><div class="v">86.1µs</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Live 3D <code>qbvh8</code> Raycast Scene</h2>
+      <p class="meta">256 prims · 9 nodes (720 B) · FN=0</p>
+      <img alt="3D qbvh8 raycast scene" src="data:image/png;base64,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" />
+      <div class="stats">
+        <div class="stat"><div class="k">Build</div><div class="v">298µs</div></div>
+        <div class="stat"><div class="k">Raycast</div><div class="v">415.2ms</div></div>
+        <div class="stat"><div class="k">Hit px</div><div class="v">18,766</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card bars" style="margin-top:18px;">
+    <h2>3. Verified Real-Silicon Speedups (Gate G10 vs Blood v0.0.30 &amp; Naive Baselines)</h2>
+    <div class="bar-row"><div class="bar-lbl"><span>Voxel AND (A55, CPU 0) — zoren4ai vs Blood v0.0.30</span><span><b>1.314× faster</b> (6.26 vs 8.23 ms)</span></div><div class="track"><div class="fill green" style="width:100%"></div></div><div class="track" style="margin-top:3px"><div class="fill muted" style="width:76%"></div></div></div>
+    <div class="bar-row"><div class="bar-lbl"><span>Voxel AND (A75, CPU 6) — zoren4ai vs Naive 256 MiB</span><span><b>17.07× faster</b> (3.59 vs 61.45 ms)</span></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="track" style="margin-top:3px"><div class="fill muted" style="width:6%"></div></div></div>
+    <div class="bar-row"><div class="bar-lbl"><span>Q4×Q8 GEMV 8192×8192 — 2c A75 vs Naive FP32</span><span><b>12.39× faster</b> (8.47 vs 104.92 ms · 7.11× smaller)</span></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="track" style="margin-top:3px"><div class="fill muted" style="width:8%"></div></div></div>
+    <div class="bar-row"><div class="bar-lbl"><span>Streaming Attention 4096×64 — v2 NEON exp2 vs v1 expf</span><span><b>1.55× faster</b> (637.85 vs 990.01 ms · 3.2 KB scratch)</span></div><div class="track"><div class="fill green" style="width:100%"></div></div><div class="track" style="margin-top:3px"><div class="fill muted" style="width:64%"></div></div></div>
+  </div>
+</div>
+</body>
+</html>

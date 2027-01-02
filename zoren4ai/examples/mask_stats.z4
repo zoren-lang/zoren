@@ -1,0 +1,27 @@
+(z4 3
+  (kernel mask_stats
+    (inputs
+      (%a (span ro u8 131072))
+      (%b (span ro u8 131072)))
+    (outputs
+      (%stats (span wo u64 3)))
+    (contract
+      (workspace 0)
+      (heap 0)
+      (stack 4096)
+      (threads 1)
+      (numeric strict)
+      (requires neon))
+    (prepare
+      (yield))
+    (execute
+      (let %both u64 (bitmap_and_count %a %b))
+      (let %na u64 (bitmap_and_count %a %a))
+      (let %nb u64 (bitmap_and_count %b %b))
+      (let %total u64 (add %na %nb))
+      (let %either u64 (sub %total %both))
+      (let %different u64 (sub %either %both))
+      (store %stats 0 %both)
+      (store %stats 1 %either)
+      (store %stats 2 %different)
+      (yield))))
