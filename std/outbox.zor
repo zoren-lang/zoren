@@ -1,0 +1,28 @@
+// Zoren Transactional Outbox Module (std/outbox.zor)
+// Atomic event enqueue inside SQLite WAL transactions + lease claiming + exponential backoff + DLQ.
+
+open flow init(db: Int) -> Int {
+    deliver outbox_init(db)
+}
+
+// Returns row_id (>0), 0 if duplicate idempotency_key ignored, or <0 on error.
+open flow enqueue(db: Int, event_type: Text, target_url: Text, payload_json: Text, idempotency_key: Text, max_attempts: Int, now_ms: Int) -> Int {
+    deliver outbox_enqueue(db, event_type, target_url, payload_json, idempotency_key, max_attempts, now_ms)
+}
+
+open flow claim_json(db: Int, now_ms: Int, lease_ms: Int, limit: Int) -> Text {
+    deliver outbox_claim_json(db, now_ms, lease_ms, limit)
+}
+
+open flow mark_done(db: Int, id: Int, now_ms: Int) -> Int {
+    deliver outbox_mark_done(db, id, now_ms)
+}
+
+// Returns 1 = scheduled for retry (exponential backoff + jitter), 2 = moved to DLQ ('dead')
+open flow mark_retry(db: Int, id: Int, now_ms: Int, last_error: Text) -> Int {
+    deliver outbox_mark_retry(db, id, now_ms, last_error)
+}
+
+open flow stats_json(db: Int) -> Text {
+    deliver outbox_stats_json(db)
+}

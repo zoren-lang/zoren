@@ -83,6 +83,15 @@ open flow db_exec_4(db: Int, sql: Text, p1: Text, p2: Text, p3: Text, p4: Text) 
     deliver sqlite3_exec_4(db, sql, p1, p2, p3, p4)
 }
 
+// Arbitrary-arity JSON-array parameterized queries (supports string/int/float/bool/null)
+open flow db_exec_params_json(db: Int, sql: Text, params_json: Text) -> Int {
+    deliver sqlite3_exec_params_json(db, sql, params_json)
+}
+
+open flow db_query_params_json(db: Int, sql: Text, params_json: Text) -> Text {
+    deliver sqlite3_query_params_json(db, sql, params_json)
+}
+
 // SQLite error codes
 open flow db_ok() -> Int { deliver 0 }
 open flow db_constraint_error() -> Int { deliver 19 }

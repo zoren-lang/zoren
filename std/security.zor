@@ -29,6 +29,42 @@ open flow wipe_secret(secret: Text) -> Int {
     deliver sys_secure_zeroize(secret)
 }
 
+open flow ssrf_check(url: Text) -> Int {
+    deliver ssrf_check_url(url)
+}
+
+open flow key_generate(prefix: Text) -> Text {
+    deliver apikey_generate(prefix)
+}
+
+open flow key_prefix(raw_key: Text) -> Text {
+    deliver apikey_prefix(raw_key)
+}
+
+open flow key_hash(pepper: Text, raw_key: Text) -> Text {
+    deliver apikey_hash(pepper, raw_key)
+}
+
+open flow key_verify(pepper: Text, raw_key: Text, stored_hash: Text) -> Bool {
+    deliver apikey_verify(pepper, raw_key, stored_hash)
+}
+
+open flow ring_encrypt(active_kid: Text, keyring_nl: Text, plaintext: Text, aad: Text) -> Text {
+    deliver aes256_gcm_keyring_encrypt(active_kid, keyring_nl, plaintext, aad)
+}
+
+open flow ring_decrypt(keyring_nl: Text, envelope: Text, aad: Text) -> Text {
+    deliver aes256_gcm_keyring_decrypt(keyring_nl, envelope, aad)
+}
+
+open flow ring_verify(keyring_nl: Text, envelope: Text, aad: Text) -> Bool {
+    deliver aes256_gcm_keyring_verify(keyring_nl, envelope, aad)
+}
+
+open flow ring_kid(envelope: Text) -> Text {
+    deliver aes256_gcm_envelope_kid(envelope)
+}
+
 // ----------------------------------------------------------------------------
 // Hardware Memory Zeroization & Anti-Tampering Defenses
 // ----------------------------------------------------------------------------
