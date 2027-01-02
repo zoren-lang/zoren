@@ -37,6 +37,22 @@ open flow server_stop(srv: Int) -> Int {
     deliver http_srv_stop(srv)
 }
 
+open flow server_destroy(srv: Int) -> Int {
+    deliver http_srv_destroy(srv)
+}
+
+open flow server_set_max_conns(srv: Int, max_conns: Int) -> Int {
+    deliver http_srv_set_max_conns(srv, max_conns)
+}
+
+open flow server_set_max_subs(srv: Int, max_subs: Int) -> Int {
+    deliver http_srv_set_max_subs(srv, max_subs)
+}
+
+open flow server_set_buf_size(bytes: Int) -> Int {
+    deliver ent_set_buf_size(bytes)
+}
+
 open flow server_running(srv: Int) -> Bool {
     deliver http_srv_is_running(srv)
 }
