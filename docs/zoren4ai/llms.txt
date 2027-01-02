@@ -1,19 +1,24 @@
 # zoren4ai
 
-> An AI-agent-only, resource-bounded systems/3D/AI kernel language (`.z4` v0.3/v0.4) targeting AArch64 (`asimd`, `fphp`, `asimdhp`, `asimddp` / `SDOT`+`UDOT`; NO `bf16`/`i8mm`/`sve`). Zero human-ergonomics bloat, zero heap allocations during execution, independent 6-invariant workspace certificates (`.z4cert.json`), and verified real-silicon performance against `anomalyco/blood v0.0.30`.
+> An AI-agent-only, resource-bounded systems/3D/AI kernel language (`.z4` v0.3–v0.5) targeting AArch64 (`asimd`, `fphp`, `asimdhp`, `asimddp` / `SDOT`+`UDOT`; NO `bf16`/`i8mm`/`sve`). Zero human-ergonomics bloat, zero heap allocations during execution, independent 6-invariant workspace certificates (`.z4cert.json`), and verified real-silicon performance against `anomalyco/blood v0.0.30`.
 
 ## Quick Start for AI Agents (ChatGPT / Claude / Gemini / Cursor)
 - Full spec: https://zoren-lang.github.io/zoren4ai/SPEC.md
 - Public C11 ABI v1: https://zoren-lang.github.io/zoren4ai/z4_abi.h
-- Landing page & interactive prompt: https://zoren-lang.github.io/zoren4ai/
+- Landing page: https://zoren-lang.github.io/zoren4ai/
+- Interactive 3D Studio: https://zoren-lang.github.io/zoren4ai/studio.html
+- Real-silicon visual demo: https://zoren-lang.github.io/zoren4ai/demo.html
+- Smooth SDF + `oct_norm24` render (0 B mesh RAM): https://zoren-lang.github.io/zoren4ai/v05_sculpt.png
 - Examples:
   - Voxel intersection (`512^3`, 32 MiB, 0 B workspace): https://zoren-lang.github.io/zoren4ai/examples/voxel.z4
+  - Binary segmentation mask stats (`1024x1024`, AI-generated & verified!): https://zoren-lang.github.io/zoren4ai/examples/mask_stats.z4
   - Grouped Q4xQ8 GEMV (`8192x8192`, 36 MiB vs 256 MiB FP32): https://zoren-lang.github.io/zoren4ai/examples/gemv_q4_q8.z4
   - Streaming attention (`seq=4096, d=64`, 1,680 B / 16 KiB scratch): https://zoren-lang.github.io/zoren4ai/examples/attention_f32.z4
 - Verified reports:
   - https://zoren-lang.github.io/zoren4ai/results/RESULTS_V03.md
   - https://zoren-lang.github.io/zoren4ai/results/RESULTS_BLOOD_H2H.md
   - https://zoren-lang.github.io/zoren4ai/results/RESULTS_V04.md
+  - https://zoren-lang.github.io/zoren4ai/results/RESULTS_V05.md
 
 ## Strict Rules for Generating Valid `.z4` v0.3 Code
 1. Pure ASCII S-expression ANF starting with `(z4 3 ...)`.
@@ -39,7 +44,7 @@
 8. Closed opcodes:
    - Arithmetic / logic: `add`, `sub`, `mul`, `fma`, `max`, `min`, `div`, `and`, `popcount`, `exp`, `exp2`
    - Memory: `load`
-   - Verified kernels: `bitmap_and_count`, `dot_q4_q8_32`, `attention_f32`
+   - Verified kernels: `bitmap_and_count` (accepts ANY matching `(span ro u8 N)`, `N >= 1`), `dot_q4_q8_32`, `attention_f32`
 9. Certificate honesty: `.z4cert.json` proves `workspace_cap`, simultaneous live `lower_bound` (`L`), 64B-aligned `upper_bound` (`U`), alignment, and non-overlap. It does NOT prove process peak RSS (`VmHWM`) — measure RSS and speed separately.
 
 ## Canonical Example — Exact Voxel Bitmap Intersection
@@ -112,6 +117,12 @@
   - `vbrick<8>`: `64 B` exact, safe `ctz(0)=64`
   - `batch_pool` 64-bit chunk-epoch handle: `4,096 B` epoch meta / 1M items (**2,048x** smaller than 8 B per-object headers)
   - `plane<i4>` progressive top-16: exact `16/16` parity, **54.39%** LSB planes skipped (`1.32x` less ideal traffic)
+
+- 3D Precision & Detail Upgrade (v0.5, ASan+UBSan clean):
+  - `oct_norm24`: `3 B` (`4.00x` vs `12 B`), `max_err=0.0626 deg` (**14.9x more precise** than `oct_norm16` `0.9350 deg`!)
+  - `qpos16`: `6 B` (`2.00x` vs `12 B`), `max_err=0.0132 mm` on 1m cube (**45.3x more precise** than `qpos<11,11,10>` `0.5985 mm`!)
+  - `mlet_hq<64v,128t>`: `984 B` (`3.12x` vs `3,072 B` AoS) — studio-grade detail under 1 KiB
+  - Exact Moller-Trumbore ray-triangle hit (`t, u, v`) + smooth SDF primitives (`sphere`, `torus`, `round_box`, `smin`) at `0 B` persistent mesh RAM (`640x400` glossy render w/ soft shadows in `171.7 ms` 1c A75)
 
 ## Local CLI Verification Commands (when tools are connected)
 - `z4c check <file.z4> --json`
